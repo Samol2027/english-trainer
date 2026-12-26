@@ -4,6 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>WordDrill — English for Hungarians</title>
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
+<link rel="apple-touch-icon" sizes="152x152" href="icons/icon-152.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="WordDrill">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#203751">
 <style>
 :root{
   --bg:#f5f6fb; --surface:#ffffff; --surface-2:#f0f1f8; --text:#191a23; --muted:#6b7280;
@@ -102,9 +112,63 @@ svg.curve{width:100%;height:70px}
 .spinner{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+#splash{position:fixed;inset:0;background:#203751;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;z-index:9999;transition:opacity .5s ease;opacity:1}
+#splash.hide{opacity:0;pointer-events:none}
+#splash svg{width:132px;height:132px;filter:drop-shadow(0 8px 24px rgba(0,0,0,.35))}
+#splash .splash-title{color:#fff5e4;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-weight:800;font-size:19px;letter-spacing:.01em;opacity:.95}
+#splash .splash-sub{color:#c7cedb;font-size:12.5px;margin-top:-10px}
 </style>
 </head>
 <body>
+<div id="splash">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="WordDrill">
+    <path d="M112 0 L400 0 Q512 0 512 112 L512 400 Q512 512 400 512 L112 512 Q0 512 0 400 L0 112 Q0 0 112 0 Z" fill="#203751" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse cx="257" cy="409" rx="151" ry="15" fill="#192c43" />
+    <path d="M172 238 C140 243 133 267 114 264" fill="none" stroke="#192237" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M172 238 C140 243 133 267 114 264" fill="none" stroke="#f6c746" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M340 222 C373 230 381 201 398 174" fill="none" stroke="#192237" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M340 222 C373 230 381 201 398 174" fill="none" stroke="#f6c746" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M109 95 L109 396" fill="none" stroke="#192237" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M109 95 L109 396" fill="none" stroke="#e6b951" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse cx="109" cy="88" rx="13" ry="13" fill="#ffcf55" />
+    <path d="M116 117 L136.167 111.5 L156.333 107.34 L176.5 105.5 L196.667 106.34 L216.833 109.5 L237 114 L257.167 118.5 L277.333 121.66 L297.5 122.5 L317.667 120.66 L337.833 116.5 L358 111 L358 127 L358 143 L358 159 L358 175 L358 191 L358 207 L358 223 L358 239 L358 255 L358 271 L358 287 L358 303 L337.833 308.5 L317.667 312.66 L297.5 314.5 L277.333 313.66 L257.167 310.5 L237 306 L216.833 301.5 L196.667 298.34 L176.5 297.5 L156.333 299.34 L136.167 303.5 L116 309 L116 293 L116 277 L116 261 L116 245 L116 229 L116 213 L116 197 L116 181 L116 165 L116 149 L116 133 Z" fill="#21458a" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M116 117 L118.823 116.198 L121.647 115.399 L124.47 114.609 L127.293 113.83 L130.117 113.066 L132.94 112.322 L135.763 111.601 L138.587 110.906 L141.41 110.241 L144.233 109.609 L147.057 109.012 L149.88 108.455 L167.223 119.779 L184.567 133.039 L201.91 148.248 L219.253 165.034 L236.597 182.705 L253.94 200.398 L271.283 217.241 L288.627 232.536 L305.97 245.889 L323.313 257.297 L340.657 267.142 L358 276.12 L358 278.36 L358 280.6 L358 282.84 L358 285.08 L358 287.32 L358 289.56 L358 291.8 L358 294.04 L358 296.28 L358 298.52 L358 300.76 L358 303 L355.177 303.802 L352.353 304.601 L349.53 305.391 L346.707 306.17 L343.883 306.934 L341.06 307.678 L338.237 308.399 L335.413 309.094 L332.59 309.759 L329.767 310.391 L326.943 310.988 L324.12 311.545 L306.777 300.221 L289.433 286.961 L272.09 271.752 L254.747 254.966 L237.403 237.295 L220.06 219.602 L202.717 202.759 L185.373 187.464 L168.03 174.111 L150.687 162.703 L133.343 152.858 L116 143.88 L116 141.64 L116 139.4 L116 137.16 L116 134.92 L116 132.68 L116 130.44 L116 128.2 L116 125.96 L116 123.72 L116 121.48 L116 119.24 Z" fill="#fff5e4" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M358 111 L358 113.24 L358 115.48 L358 117.72 L358 119.96 L358 122.2 L358 124.44 L358 126.68 L358 128.92 L358 131.16 L358 133.4 L358 135.64 L358 137.88 L340.657 156.422 L323.313 174.097 L305.97 190.209 L288.627 204.376 L271.283 216.601 L253.94 227.278 L236.597 237.105 L219.253 246.954 L201.91 257.688 L184.567 269.999 L167.223 284.259 L149.88 300.455 L147.057 301.012 L144.233 301.609 L141.41 302.241 L138.587 302.906 L135.763 303.601 L132.94 304.322 L130.117 305.066 L127.293 305.83 L124.47 306.609 L121.647 307.399 L118.823 308.198 L116 309 L116 306.76 L116 304.52 L116 302.28 L116 300.04 L116 297.8 L116 295.56 L116 293.32 L116 291.08 L116 288.84 L116 286.6 L116 284.36 L116 282.12 L133.343 263.578 L150.687 245.903 L168.03 229.791 L185.373 215.624 L202.717 203.399 L220.06 192.722 L237.403 182.895 L254.747 173.046 L272.09 162.312 L289.433 150.001 L306.777 135.741 L324.12 119.545 L326.943 118.988 L329.767 118.391 L332.59 117.759 L335.413 117.094 L338.237 116.399 L341.06 115.678 L343.883 114.934 L346.707 114.17 L349.53 113.391 L352.353 112.601 L355.177 111.802 Z" fill="#fff5e4" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M116 117 L117.109 116.685 L118.218 116.369 L119.328 116.055 L120.437 115.741 L121.546 115.428 L122.655 115.116 L123.764 114.805 L124.873 114.496 L125.983 114.19 L127.092 113.885 L128.201 113.582 L129.31 113.283 L137.679 117.766 L146.048 122.501 L154.418 127.567 L162.787 133.027 L171.156 138.929 L179.525 145.296 L187.894 152.132 L196.263 159.418 L204.633 167.114 L213.002 175.16 L221.371 183.48 L229.74 191.986 L228.53 191.709 L227.32 191.433 L226.11 191.16 L224.9 190.89 L223.69 190.623 L222.48 190.359 L221.27 190.099 L220.06 189.842 L218.85 189.59 L217.64 189.342 L216.43 189.1 L215.22 188.862 L206.952 180.751 L198.683 172.963 L190.415 165.561 L182.147 158.587 L173.878 152.068 L165.61 146.007 L157.342 140.387 L149.073 135.17 L140.805 130.301 L132.537 125.707 L124.268 121.305 Z" fill="#e83f4d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M249.1 230.07 L250.31 230.337 L251.52 230.601 L252.73 230.861 L253.94 231.118 L255.15 231.37 L256.36 231.618 L257.57 231.86 L258.78 232.098 L259.99 232.331 L261.2 232.558 L262.41 232.779 L263.62 232.994 L271.485 240.469 L279.35 247.62 L287.215 254.401 L295.08 260.78 L302.945 266.745 L310.81 272.299 L318.675 277.461 L326.54 282.27 L334.405 286.775 L342.27 291.041 L350.135 295.143 L358 299.16 L358 299.48 L358 299.8 L358 300.12 L358 300.44 L358 300.76 L358 301.08 L358 301.4 L358 301.72 L358 302.04 L358 302.36 L358 302.68 L358 303 L357.395 303.172 L356.79 303.344 L356.185 303.516 L355.58 303.688 L354.975 303.86 L354.37 304.031 L353.765 304.202 L353.16 304.373 L352.555 304.544 L351.95 304.714 L351.345 304.884 L350.74 305.054 L342.27 300.801 L333.8 296.358 L325.33 291.631 L316.86 286.543 L308.39 281.033 L299.92 275.06 L291.45 268.607 L282.98 261.678 L274.51 254.301 L266.04 246.525 L257.57 238.42 Z" fill="#e83f4d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M343.48 115.041 L344.69 114.717 L345.9 114.39 L347.11 114.06 L348.32 113.727 L349.53 113.391 L350.74 113.054 L351.95 112.714 L353.16 112.373 L354.37 112.031 L355.58 111.688 L356.79 111.344 L358 111 L349.53 120.111 L341.06 129.118 L332.59 137.919 L324.12 146.425 L315.65 154.56 L307.18 162.266 L298.71 169.505 L290.24 176.263 L281.77 182.548 L273.3 188.39 L264.83 193.843 L256.36 198.978 L255.15 198.73 L253.94 198.478 L252.73 198.221 L251.52 197.961 L250.31 197.697 L249.1 197.43 L247.89 197.16 L246.68 196.887 L245.47 196.611 L244.26 196.334 L243.05 196.054 L241.84 195.773 L250.31 190.977 L258.78 186.018 L267.25 180.801 L275.72 175.243 L284.19 169.279 L292.66 162.861 L301.13 155.966 L309.6 148.591 L318.07 140.757 L326.54 132.51 L335.01 123.911 Z" fill="#e83f4d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M116 303.24 L124.268 294.345 L132.537 285.547 L140.805 276.941 L149.073 268.61 L157.342 260.627 L165.61 253.047 L173.878 245.908 L182.147 239.227 L190.415 233.001 L198.683 227.203 L206.952 221.791 L215.22 216.702 L216.43 216.94 L217.64 217.182 L218.85 217.43 L220.06 217.682 L221.27 217.939 L222.48 218.199 L223.69 218.463 L224.9 218.73 L226.11 219 L227.32 219.273 L228.53 219.549 L229.74 219.826 L220.867 224.893 L211.993 230.174 L203.12 235.775 L194.247 241.783 L185.373 248.264 L176.5 255.26 L167.627 262.784 L158.753 270.823 L149.88 279.335 L141.007 288.254 L132.133 297.493 L123.26 306.946 L122.655 307.116 L122.05 307.286 L121.445 307.456 L120.84 307.627 L120.235 307.798 L119.63 307.969 L119.025 308.14 L118.42 308.312 L117.815 308.484 L117.21 308.656 L116.605 308.828 L116 309 L116 308.52 L116 308.04 L116 307.56 L116 307.08 L116 306.6 L116 306.12 L116 305.64 L116 305.16 L116 304.68 L116 304.2 L116 303.72 Z" fill="#e83f4d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M207.96 107.875 L212.8 108.722 L217.64 109.662 L222.48 110.679 L227.32 111.753 L232.16 112.867 L237 114 L241.84 115.133 L246.68 116.247 L251.52 117.321 L256.36 118.338 L261.2 119.278 L266.04 120.125 L266.04 136.125 L266.04 152.125 L266.04 168.125 L266.04 184.125 L266.04 200.125 L266.04 216.125 L266.04 232.125 L266.04 248.125 L266.04 264.125 L266.04 280.125 L266.04 296.125 L266.04 312.125 L261.2 311.278 L256.36 310.338 L251.52 309.321 L246.68 308.247 L241.84 307.133 L237 306 L232.16 304.867 L227.32 303.753 L222.48 302.679 L217.64 301.662 L212.8 300.722 L207.96 299.875 L207.96 283.875 L207.96 267.875 L207.96 251.875 L207.96 235.875 L207.96 219.875 L207.96 203.875 L207.96 187.875 L207.96 171.875 L207.96 155.875 L207.96 139.875 L207.96 123.875 Z" fill="#fff5e4" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M116 182.28 L136.167 176.78 L156.333 172.62 L176.5 170.78 L196.667 171.62 L216.833 174.78 L237 179.28 L257.167 183.78 L277.333 186.94 L297.5 187.78 L317.667 185.94 L337.833 181.78 L358 176.28 L358 181.4 L358 186.52 L358 191.64 L358 196.76 L358 201.88 L358 207 L358 212.12 L358 217.24 L358 222.36 L358 227.48 L358 232.6 L358 237.72 L337.833 243.22 L317.667 247.38 L297.5 249.22 L277.333 248.38 L257.167 245.22 L237 240.72 L216.833 236.22 L196.667 233.06 L176.5 232.22 L156.333 234.06 L136.167 238.22 L116 243.72 L116 238.6 L116 233.48 L116 228.36 L116 223.24 L116 218.12 L116 213 L116 207.88 L116 202.76 L116 197.64 L116 192.52 L116 187.4 Z" fill="#fff5e4" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M220.06 110.162 L222.883 110.766 L225.707 111.39 L228.53 112.029 L231.353 112.679 L234.177 113.338 L237 114 L239.823 114.662 L242.647 115.321 L245.47 115.971 L248.293 116.61 L251.117 117.234 L253.94 117.838 L253.94 133.838 L253.94 149.838 L253.94 165.838 L253.94 181.838 L253.94 197.838 L253.94 213.838 L253.94 229.838 L253.94 245.838 L253.94 261.838 L253.94 277.838 L253.94 293.838 L253.94 309.838 L251.117 309.234 L248.293 308.61 L245.47 307.971 L242.647 307.321 L239.823 306.662 L237 306 L234.177 305.338 L231.353 304.679 L228.53 304.029 L225.707 303.39 L222.883 302.766 L220.06 302.162 L220.06 286.162 L220.06 270.162 L220.06 254.162 L220.06 238.162 L220.06 222.162 L220.06 206.162 L220.06 190.162 L220.06 174.162 L220.06 158.162 L220.06 142.162 L220.06 126.162 Z" fill="#e83f4d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M116 195.72 L136.167 190.22 L156.333 186.06 L176.5 184.22 L196.667 185.06 L216.833 188.22 L237 192.72 L257.167 197.22 L277.333 200.38 L297.5 201.22 L317.667 199.38 L337.833 195.22 L358 189.72 L358 192.6 L358 195.48 L358 198.36 L358 201.24 L358 204.12 L358 207 L358 209.88 L358 212.76 L358 215.64 L358 218.52 L358 221.4 L358 224.28 L337.833 229.78 L317.667 233.94 L297.5 235.78 L277.333 234.94 L257.167 231.78 L237 227.28 L216.833 222.78 L196.667 219.62 L176.5 218.78 L156.333 220.62 L136.167 224.78 L116 230.28 L116 227.4 L116 224.52 L116 221.64 L116 218.76 L116 215.88 L116 213 L116 210.12 L116 207.24 L116 204.36 L116 201.48 L116 198.6 Z" fill="#e83f4d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M116 117 L136.167 111.5 L156.333 107.34 L176.5 105.5 L196.667 106.34 L216.833 109.5 L237 114 L257.167 118.5 L277.333 121.66 L297.5 122.5 L317.667 120.66 L337.833 116.5 L358 111 L358 127 L358 143 L358 159 L358 175 L358 191 L358 207 L358 223 L358 239 L358 255 L358 271 L358 287 L358 303 L337.833 308.5 L317.667 312.66 L297.5 314.5 L277.333 313.66 L257.167 310.5 L237 306 L216.833 301.5 L196.667 298.34 L176.5 297.5 L156.333 299.34 L136.167 303.5 L116 309 L116 293 L116 277 L116 261 L116 245 L116 229 L116 213 L116 197 L116 181 L116 165 L116 149 L116 133 Z" fill="none" stroke="#192237" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+    <ellipse cx="253" cy="205" rx="58" ry="45" fill="#fff0d6" />
+    <ellipse cx="205" cy="208" rx="13" ry="8" fill="#ff7980" />
+    <ellipse cx="304" cy="208" rx="13" ry="8" fill="#ff7980" />
+    <ellipse cx="226" cy="192" rx="11" ry="15" fill="#fff5e4" />
+    <ellipse cx="278" cy="190" rx="11" ry="15" fill="#fff5e4" />
+    <ellipse cx="229" cy="194" rx="5" ry="9" fill="#192237" />
+    <ellipse cx="281" cy="192" rx="5" ry="9" fill="#192237" />
+    <ellipse cx="230" cy="190" rx="2" ry="3" fill="#ffffff" />
+    <ellipse cx="282" cy="188" rx="2" ry="3" fill="#ffffff" />
+    <path d="M237 218 Q253 229 270 216 Q268 240 253 240 Q241 239 237 218 Z" fill="#192237" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M246 235 Q255 228 264 234 Q256 244 246 235 Z" fill="#ff727d" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M216 170 Q225 162 236 168" fill="none" stroke="#192237" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M270 166 Q279 160 288 166" fill="none" stroke="#192237" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M103 253 Q94 240 85 245 Q79 250 87 259 Q75 256 73 264 Q71 274 84 279 Q97 287 112 273 Q120 265 115 256 Q112 251 103 253 Z" fill="#fff3da" stroke="#192237" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <g>
+      <animateTransform attributeName="transform" type="rotate" values="0 407 180;-18 407 180;16 407 180;-14 407 180;10 407 180;0 407 180;0 407 180" keyTimes="0;0.12;0.24;0.36;0.48;0.60;1" dur="2.8s" repeatCount="indefinite" />
+      <path d="M388 178 C380 167 376 159 377 151 Q379 143 386 148 L396 157 L389 130 Q388 122 395 120 Q402 119 405 129 L411 145 L411 117 Q412 109 420 110 Q426 112 426 121 L426 145 L433 125 Q437 117 443 121 Q450 125 446 135 L438 159 Q434 176 414 185 Q398 192 388 178 Z" fill="#fff3da" stroke="#192237" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M398 160 Q407 155 416 163" fill="none" stroke="#c5a989" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <path d="M378 113 Q373 103 376 94" fill="none" stroke="#ffcf55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M393 103 Q394 91 400 84" fill="none" stroke="#ffcf55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M450 103 Q460 99 466 91" fill="none" stroke="#ffcf55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+  </svg>
+  <div class="splash-title">WordDrill</div>
+  <div class="splash-sub">Loading your words...</div>
+</div>
 <div id="app"></div>
 <script>
 /* ===================== Utilities ===================== */
@@ -1243,6 +1307,12 @@ function doSaveSettings(){
 loadLocal();
 render();
 initRemote();
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    const sp = document.getElementById('splash');
+    if(sp){ sp.classList.add('hide'); setTimeout(()=>sp.remove(), 600); }
+  }, 1500);
+});
 </script>
 </body>
 </html>
