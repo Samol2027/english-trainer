@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>WordDrill — English for Hungarians</title>
+<title>English Trainer — English for Hungarians</title>
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
 <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167.png">
@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="WordDrill">
+<meta name="apple-mobile-web-app-title" content="English Trainer">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#203751">
 <style>
@@ -166,7 +166,7 @@ svg.curve{width:100%;height:70px}
     <path d="M393 103 Q394 91 400 84" fill="none" stroke="#ffcf55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
     <path d="M450 103 Q460 99 466 91" fill="none" stroke="#ffcf55" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
   </svg>
-  <div class="splash-title">WordDrill</div>
+  <div class="splash-title">English Trainer</div>
   <div class="splash-sub">Loading your words...</div>
 </div>
 <div id="app"></div>
@@ -418,9 +418,9 @@ function render(){
   wireEvents();
 }
 function Topbar(){
-  const titles = {home:'WordDrill', study:'Gyakorlás', words:'Szavaim', write:'Heti írás', settings:'Beállítások'};
+  const titles = {home:'English Trainer', study:'Gyakorlás', words:'Szavaim', write:'Heti írás', settings:'Beállítások'};
   return `<div class="topbar">
-    <h1>${titles[route.tab]||'WordDrill'}</h1>
+    <h1>${titles[route.tab]||'English Trainer'}</h1>
     <span class="sync-dot"><span class="dot ${syncOk?'ok':''}"></span>${syncOk? 'Szinkronizálva':'Csak ezen az eszközön'}</span>
   </div>`;
 }
@@ -524,6 +524,153 @@ function leechCard(){
   </div>`;
 }
 
+function enrichCard(){
+  const missing = Object.values(state.words).filter(wordNeedsEnrich);
+  if(!missing.length && !enrichState.running) return '';
+  if(enrichState.running){
+    const pct = enrichState.total? Math.round(100*enrichState.done/enrichState.total):0;
+    return `<div class="card">
+      <h2>✨ AI nyelvtani kiegészítés fut...</h2>
+      <div class="hbar"><div style="width:${pct}%"></div></div>
+      <div class="row between small muted" style="margin-top:6px"><span>${enrichState.done} / ${enrichState.total}</span><span>${escapeHtml(enrichState.currentWord||'')}</span></div>
+      <button class="btn bad block" style="margin-top:10px" data-action="enrich-stop">⏹ Leállítás</button>
+    </div>`;
+  }
+  return `<div class="card">
+    <h2>✨ Hiányzó nyelvtani adatok</h2>
+    <p class="small muted">${missing.length} importált szónál hiányzik a részletes nyelvtani adat (névelő/többes szám vagy igealakok/vonzat). Az AI ki tudja tölteni ezeket egyenként, a háttérben.</p>
+    <button class="btn primary block" data-action="enrich-start">▶ AI-kiegészítés indítása (${missing.length} szó)</button>
+  </div>`;
+}
+function wordNeedsEnrich(w){
+  if(w.pos==='noun') return !w.noun.plural && !w.noun.uncountable;
+  if(w.pos==='verb') return !w.verb.past && !w.verb.prep && w.verb.pattern==='none';
+  return false;
+}
+let enrichState = { running:false, done:0, total:0, currentWord:'', stopFlag:false };
+async function startEnrich(){
+  const missing = Object.values(state.words).filter(wordNeedsEnrich);
+  if(!missing.length) return;
+  enrichState = { running:true, done:0, total:missing.length, currentWord:'', stopFlag:false };
+  render();
+  for(const w of missing){
+    if(enrichState.stopFlag) break;
+    if(!state.words[w.id]){ enrichState.done++; continue; }
+    enrichState.currentWord = displayBase(w);
+    render();
+    try{
+      let r;
+      if(w.pos==='noun') r = await aiSuggestNoun(w.noun.singular||w.base);
+      else if(w.pos==='verb') r = await aiSuggestVerb(w.verb.base||w.base);
+      if(r){
+        if(w.pos==='noun'){
+          w.noun.article = r.article||w.noun.article; w.noun.plural = r.plural||w.noun.plural||w.noun.singular+'s';
+          w.noun.irregularPlural = !!r.irregularPlural; w.noun.uncountable = !!r.uncountable;
+        } else if(w.pos==='verb'){
+          w.verb.past = r.past||''; w.verb.pp = r.pp||''; w.verb.irregular = !!r.irregular;
+          if(!w.verb.prep) w.verb.prep = r.prep||'';
+          w.verb.pattern = r.pattern||'none'; w.verb.patternNote = r.patternNote||'';
+        }
+        if(!w.example && r.example) w.example = r.example;
+        w.updatedAt = Date.now();
+      }
+    }catch(e){}
+    enrichState.done++;
+    saveLocal();
+    if(enrichState.done % 5 === 0) persist(); else render();
+    await new Promise(res=>setTimeout(res, 180));
+  }
+  enrichState.running=false;
+  persist();
+  showToast('AI-kiegészítés kész!');
+}
+
+/* ===================== Import from Excel (.xlsx) ===================== */
+let xlsxLibPromise=null;
+function loadXlsxLib(){
+  if(window.XLSX) return Promise.resolve(window.XLSX);
+  if(xlsxLibPromise) return xlsxLibPromise;
+  xlsxLibPromise = new Promise((resolve,reject)=>{
+    const s = document.createElement('script');
+    s.src = 'vendor/xlsx.full.min.js';
+    s.onload = ()=>resolve(window.XLSX);
+    s.onerror = ()=>reject(new Error('load failed'));
+    document.head.appendChild(s);
+  });
+  return xlsxLibPromise;
+}
+const SHEET_POS_MAP = { Noun:'noun', Verb:'verb', Phrasal_Verb:'verb', Adjective:'adjective' };
+function getOrCreateList(name){
+  if(!name || !name.trim()) return null;
+  const n = name.trim();
+  const found = Object.values(state.lists).find(l=>l.name.toLowerCase()===n.toLowerCase());
+  if(found) return found.id;
+  const id = uid();
+  state.lists[id] = { id, name:n, createdAt: Date.now() };
+  return id;
+}
+function openImportModal(){ modal = { type:'import', level:'', busy:false, result:null }; render(); }
+function triggerImportFile(){
+  const level = (document.getElementById('import-level')||{}).value || '';
+  modal.level = level;
+  const inp = document.getElementById('import-file-input');
+  if(inp) inp.click();
+}
+async function handleImportFile(file){
+  modal.busy = true; render();
+  try{
+    const XLSXlib = await loadXlsxLib();
+    const buf = await file.arrayBuffer();
+    const wb = XLSXlib.read(buf, {type:'array'});
+    const listId = getOrCreateList(modal.level);
+    const existingKeys = new Set(Object.values(state.words).map(w=>w.pos+'::'+norm(displayBase(w))));
+    let added=0, skipped=0;
+    wb.SheetNames.forEach(sheetName=>{
+      if(sheetName==='Áttekintés' || sheetName==='Attekintes' || sheetName==='Overview') return;
+      const pos = SHEET_POS_MAP[sheetName] || 'other';
+      const ws = wb.Sheets[sheetName];
+      const rows = XLSXlib.utils.sheet_to_json(ws, {header:1});
+      for(let i=1;i<rows.length;i++){
+        const row = rows[i]; if(!row || !row[0]) continue;
+        let rawBase = String(row[0]).trim();
+        const meaningHu = row[1]? String(row[1]).trim() : '';
+        const example = row[2]? String(row[2]).trim() : '';
+        if(!rawBase) continue;
+        let prep='';
+        const m = rawBase.match(/^(.+?)\s*\(([^)]+)\)\s*$/);
+        let base = rawBase;
+        if(m && (pos==='verb')){ base = m[1].trim(); prep = m[2].trim(); }
+        const key = pos+'::'+norm(base);
+        if(existingKeys.has(key)){ skipped++; continue; }
+        existingKeys.add(key);
+        const w = newWord(pos);
+        w.base = base; w.meaningHu = meaningHu; w.example = example; w.freq='high';
+        if(listId) w.lists.push(listId);
+        if(pos==='noun'){ w.noun.singular = base; }
+        else if(pos==='verb'){ w.verb.base = base; w.verb.prep = prep; }
+        state.words[w.id] = w;
+        added++;
+      }
+    });
+    modal.busy=false; modal.result = {added, skipped};
+    persist();
+  }catch(e){
+    modal.busy=false; modal.result = {error:true};
+    render();
+  }
+}
+function ImportForm(m){
+  return `<div class="row between"><h2 style="margin:0">Szólista importálása</h2><button class="iconbtn" data-action="close-modal">✕</button></div>
+  <p class="small muted">Tölts fel egy a projekt szólista-formátumának megfelelő .xlsx fájlt (szófajonkénti munkalapok, "English" és "Magyar jelentés" oszlopokkal, opcionálisan példamondattal). A már meglévő szavak kimaradnak.</p>
+  <label class="field"><span class="lbl">Szint-címke ehhez az importhoz (opcionális, pl. A1)</span><input type="text" id="import-level" placeholder="pl. A1"></label>
+  <input type="file" id="import-file-input" accept=".xlsx,.xls" style="display:none">
+  <button class="btn primary block" data-action="pick-import-file" ${m.busy?'disabled':''}>${m.busy? '<span class="spinner"></span> Importálás...' : '📂 Fájl kiválasztása és importálás'}</button>
+  ${m.result? (m.result.error? `<div class="feedback err">Hiba történt a fájl feldolgozása közben. Ellenőrizd, hogy valóban .xlsx fájl-e.</div>`
+    : `<div class="feedback ok">${m.result.added} szó importálva${m.result.skipped?`, ${m.result.skipped} kihagyva (már létezett)`:''}.</div>
+       <button class="btn block" style="margin-top:8px" data-action="close-modal">Kész</button>`) : ''}
+  `;
+}
+
 /* ===================== WORDS screen ===================== */
 let wordsFilterList = null;
 let wordsFilterPos = null;
@@ -542,7 +689,9 @@ function ScreenWords(){
       <button class="btn" data-action="new-word" data-pos="other">+ Egyéb</button>
     </div>
     <button class="btn ghost block" style="margin-top:8px" data-action="mine-sentence">🔍 Mondatbányászat (mondatból szó kiemelése)</button>
+    <button class="btn ghost block" style="margin-top:8px" data-action="open-import">📥 Szólista importálása (.xlsx)</button>
   </div>
+  ${enrichCard()}
   <div class="card">
     <h2>Listák</h2>
     <div class="row wrap">
@@ -680,6 +829,7 @@ function Modal(m){
   else if(m.type==='mine') inner = MineForm(m);
   else if(m.type==='newlist') inner = NewListForm(m);
   else if(m.type==='mnemonic') inner = MnemonicForm(m);
+  else if(m.type==='import') inner = ImportForm(m);
   else if(m.type==='writing-feedback') inner = WritingFeedbackModal(m);
   else if(m.type==='sentence-feedback') inner = SentenceFeedbackModal(m);
   return `<div class="modal-bg" data-action="modal-bg"><div class="modal" onclick="event.stopPropagation()">${inner}</div></div>`;
@@ -1070,6 +1220,8 @@ function wireEvents(){
     const act = el.getAttribute('data-action');
     el.onclick = (e)=>handleAction(act, el, e);
   });
+  const importInput = document.getElementById('import-file-input');
+  if(importInput) importInput.onchange = (e)=>{ const f = e.target.files && e.target.files[0]; if(f) handleImportFile(f); };
 }
 function closeModal(){ modal=null; render(); }
 
@@ -1089,6 +1241,10 @@ function handleAction(act, el, e){
     case 'speak-word': { const w=state.words[el.getAttribute('data-id')]; speak(displayBase(w)); break; }
     case 'speak-text': speak(el.getAttribute('data-text')); break;
     case 'mine-sentence': openMineSentence(); break;
+    case 'open-import': openImportModal(); break;
+    case 'pick-import-file': triggerImportFile(); break;
+    case 'enrich-start': startEnrich(); break;
+    case 'enrich-stop': enrichState.stopFlag = true; break;
     case 'mine-run': doMineRun(); break;
     case 'mine-accept': doMineAccept(); break;
     case 'new-list': openNewList(); break;

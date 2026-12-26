@@ -1,6 +1,6 @@
 {
-  "name": "WordDrill — English for Hungarians",
-  "short_name": "WordDrill",
+  "name": "English Trainer — English for Hungarians",
+  "short_name": "English Trainer",
   "description": "Interaktiv angol szotanulo alkalmazas magyar anyanyelvueknek",
   "start_url": "./index.html",
   "scope": "./",
