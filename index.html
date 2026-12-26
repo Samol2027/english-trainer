@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>WordDrill — English for Hungarians</title>
+<style>
+:root{
+  --bg:#f5f6fb; --surface:#ffffff; --surface-2:#f0f1f8; --text:#191a23; --muted:#6b7280;
+  --accent:#4f46e5; --accent-ink:#ffffff; --accent-2:#06b6d4; --good:#16a34a; --bad:#dc2626;
+  --warn:#d97706; --border:#e6e7ef; --radius:16px; --shadow:0 1px 2px rgba(20,20,43,.04), 0 4px 16px rgba(20,20,43,.06);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#111218; --surface:#1a1c25; --surface-2:#20222d; --text:#eef0f7; --muted:#9aa0b4;
+    --accent:#818cf8; --accent-ink:#0b0c13; --accent-2:#22d3ee; --border:#2b2e3b; --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 20px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased}
+#app{max-width:720px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding-bottom:76px}
+a{color:inherit}
+button{font-family:inherit}
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.topbar h1{font-size:18px;margin:0;font-weight:800;letter-spacing:-.01em}
+.sync-dot{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--good)}
+.main{padding:0 16px 16px;flex:1}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 10px;font-size:15px;font-weight:700}
+.row{display:flex;gap:8px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.btn{appearance:none;border:1px solid var(--border);background:var(--surface-2);color:var(--text);padding:10px 14px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .05s ease}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.btn.good{background:var(--good);color:#fff;border-color:transparent}
+.btn.bad{background:var(--bad);color:#fff;border-color:transparent}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--accent)}
+.btn.sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.block{width:100%}
+input[type=text],input[type=number],textarea,select{
+  width:100%;border:1px solid var(--border);background:var(--surface-2);color:var(--text);
+  border-radius:11px;padding:10px 12px;font-size:14px;font-family:inherit;
+}
+textarea{resize:vertical;min-height:64px}
+label.field{display:block;margin-bottom:10px}
+label.field .lbl{font-size:12px;color:var(--muted);margin-bottom:4px;display:block;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;user-select:none}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+.chip.freq-high{background:#dcfce7;color:#166534;border-color:transparent}
+.chip.freq-low{background:#fef3c7;color:#92400e;border-color:transparent}
+@media (prefers-color-scheme: dark){ .chip.freq-high{background:#113022;color:#86efac} .chip.freq-low{background:#2e2206;color:#fcd34d} }
+.pos-tag{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 7px;border-radius:6px}
+.pos-noun{background:#e0e7ff;color:#3730a3}.pos-verb{background:#fce7f3;color:#9d174d}.pos-adjective{background:#d1fae5;color:#065f46}.pos-other{background:#e5e7eb;color:#374151}
+@media (prefers-color-scheme: dark){
+  .pos-noun{background:#2a2d55;color:#c7d2fe}.pos-verb{background:#4a2140;color:#fbcfe8}.pos-adjective{background:#0f3d33;color:#a7f3d0}.pos-other{background:#2c2f3a;color:#d1d5db}
+}
+.word-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.word-row:last-child{border-bottom:none}
+.word-main{flex:1;min-width:0}
+.word-base{font-weight:700;font-size:15px}
+.word-sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{border:none;background:transparent;color:var(--muted);cursor:pointer;padding:6px;border-radius:8px;font-size:16px;line-height:1}
+.iconbtn:hover{background:var(--surface-2);color:var(--text)}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:20}
+.bottomnav .navitem{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;background:none;border:none;color:var(--muted);font-size:10px;font-weight:700;cursor:pointer}
+.bottomnav .navitem.active{color:var(--accent)}
+.navitem .ic{font-size:19px}
+.center{display:flex;flex-direction:column;align-items:center;text-align:center}
+.bigword{font-size:30px;font-weight:800;letter-spacing:-.01em;margin:6px 0}
+.sentence-blank{font-size:16px;line-height:1.5;margin:14px 0}
+.sentence-blank .blank{display:inline-block;min-width:46px;border-bottom:2px solid var(--accent);text-align:center;font-weight:700}
+.progressring{width:54px;height:54px}
+.hbar{height:8px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.hbar > div{height:100%;background:var(--accent);border-radius:5px;transition:width .3s}
+.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:var(--surface-2);border-radius:12px;padding:12px}
+.stat .num{font-size:22px;font-weight:800}
+.stat .lbl{font-size:11px;color:var(--muted);font-weight:600}
+.modal-bg{position:fixed;inset:0;background:rgba(10,10,20,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.modal{background:var(--surface);border-radius:18px 18px 0 0;padding:18px 16px 24px;width:100%;max-width:720px;max-height:85vh;overflow:auto}
+@media (min-width:560px){ .modal-bg{align-items:center} .modal{border-radius:18px;max-width:480px;margin:16px} }
+.feedback{border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px}
+.feedback.ok{background:#dcfce7;color:#14532d}
+.feedback.err{background:#fee2e2;color:#7f1d1d}
+@media (prefers-color-scheme: dark){ .feedback.ok{background:#0f3d2a;color:#bbf7d0} .feedback.err{background:#4a1515;color:#fecaca} }
+.tabbar{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.tabbar::-webkit-scrollbar{display:none}
+.segbtn{white-space:nowrap;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:12.5px;font-weight:700;cursor:pointer;color:var(--muted)}
+.segbtn.active{background:var(--text);color:var(--bg);border-color:transparent}
+.empty{text-align:center;padding:30px 10px;color:var(--muted)}
+.empty .big{font-size:36px;margin-bottom:8px}
+svg.curve{width:100%;height:70px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;z-index:60;box-shadow:var(--shadow)}
+.spinner{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hint{font-size:11.5px;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===================== Utilities ===================== */
+const uid = ()=> 'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const todayStr = ()=> new Date().toISOString().slice(0,10);
+function addDaysStr(dateStr, days){ const d=new Date(dateStr+'T00:00:00'); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
+function daysBetween(a,b){ return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000); }
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function norm(s){ return String(s||'').trim().toLowerCase().replace(/\s+/g,' ').replace(/^to\s+/,''); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function clamp(n,min,max){ return Math.max(min,Math.min(max,n)); }
+function extractJson(text){
+  if(!text) return null;
+  let t = String(text).trim();
+  t = t.replace(/```json/gi,'```').replace(/```/g,'');
+  const s = t.indexOf('{'); const e = t.lastIndexOf('}');
+  if(s===-1||e===-1||e<s) return null;
+  try{ return JSON.parse(t.slice(s,e+1)); }catch(err){ return null; }
+}
+
+/* ===================== Common-word fallback frequency list ===================== */
+const COMMON_WORDS = new Set(("time year people way day man thing woman life child world school state family student group country problem hand part place case week company system program question work government number night point home water room mother area money story fact month lot right study book eye job word business issue side kind head house service friend father power hour game line end member law car city community name president team minute idea body information back parent face others level office door health person art war history party result change morning reason research girl guy moment air teacher force education foot boy age policy process music market sense nation plan college interest death experience effect use class control care field development role effort rate heart drug show leader light voice wife police mind price report decision son view relationship town road arm difference action society nothing north picture industry course surface rest step current window source form chance order space condition material text bank clock paper table card list box ring matter pair track film professor season tree final piece stage ticket board summer language patient lady couple season chair knee eye shoulder be have do say get make go know take see come think look want give use find tell ask work seem feel try leave call good new first last long great little own other old right big high different small large next early young important few public bad same able"
+).split(' '));
+function heuristicFreq(base){ return COMMON_WORDS.has(norm(base)) ? 'high' : 'low'; }
+
+/* ===================== State ===================== */
+const LS_KEY = 'worddrill_state_v1';
+function defaultState(){
+  return {
+    words: {}, lists: {},
+    settings: { dailyGoal:10, newPerDay:8, level:'beginner', speechDefault:false },
+    stats: { streak:0, lastStudyDate:null, totalReviews:0, history:{} },
+    updatedAt: Date.now()
+  };
+}
+let state = defaultState();
+let dbRef=null, uidVal=null, dbReady=false;
+function loadLocal(){
+  try{ const raw = localStorage.getItem(LS_KEY); if(raw){ const parsed = JSON.parse(raw); state = Object.assign(defaultState(), parsed); } }catch(e){}
+}
+function saveLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+let saveTimer=null;
+function persist(){
+  state.updatedAt = Date.now();
+  saveLocal();
+  render();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(pushRemote, 700);
+}
+async function pushRemote(){
+  if(!dbReady || !dbRef || !uidVal) return;
+  try{
+    await dbRef.collection('data/users/'+uidVal).doc('state').set(state);
+    syncOk = true;
+  }catch(e){ syncOk=false; }
+}
+let syncOk=false;
+async function initRemote(){
+  try{
+    const user = await (window.claude ? window.claude.use('user') : Promise.resolve(null));
+    const db = await (window.claude ? window.claude.use('db') : Promise.resolve(null));
+    if(!user || !db) return;
+    uidVal = await user.id();
+    dbRef = db;
+    const snap = await dbRef.collection('data/users/'+uidVal).doc('state').get();
+    if(snap && snap.exists){
+      const remote = snap.data();
+      if(!remote.updatedAt || remote.updatedAt >= (state.updatedAt||0)){
+        state = Object.assign(defaultState(), remote);
+      }
+    }
+    dbReady = true;
+    syncOk = true;
+    render();
+    pushRemote();
+  }catch(e){ /* stays local-only */ }
+}
+
+/* ===================== AI (sample) ===================== */
+let samplePromise=null;
+async function getSample(){
+  if(!window.claude) return null;
+  if(!samplePromise) samplePromise = window.claude.use('sample').catch(()=>null);
+  return samplePromise;
+}
+async function aiJson(prompt){
+  const s = await getSample();
+  if(!s) return null;
+  try{
+    if(s.json) return await s.json(prompt, {modelTier:'default'});
+    const r = await s(prompt, {modelTier:'default'});
+    return extractJson(r && r.text);
+  }catch(e){ return null; }
+}
+async function aiText(prompt){
+  const s = await getSample();
+  if(!s) return null;
+  try{ const r = await s(prompt,{modelTier:'default'}); return r && r.text; }catch(e){ return null; }
+}
+
+async function aiSuggestNoun(base){
+  return aiJson(`You help a Hungarian learner build an English vocabulary flashcard. Base noun (as typed by the learner, may be plural or singular): "${base}".
+Return ONLY strict JSON, no prose, no markdown fences, matching exactly:
+{"singular":"...","article":"a"|"an"|"the"|"zero","plural":"...","irregularPlural":true|false,"uncountable":true|false,"meaningHu":"short Hungarian translation","example":"one natural English example sentence using the word","frequency":"high"|"low"}
+"article" = the TYPICAL article used with this noun in general statements (zero if normally used without an article, e.g. uncountable or plural-generic nouns). "frequency" = whether this is a high-frequency everyday English word or a lower-frequency/advanced word.`);
+}
+async function aiSuggestVerb(base){
+  return aiJson(`You help a Hungarian learner build an English vocabulary flashcard for a verb. Base verb (infinitive, no "to"): "${base}".
+Return ONLY strict JSON matching exactly:
+{"base":"...","past":"Past Simple form","pp":"Past Participle form","irregular":true|false,"prep":"typical preposition the verb takes, empty string if none (e.g. 'on' for depend)","pattern":"infinitive"|"gerund"|"both"|"none","patternNote":"very short note, e.g. 'stop doing vs stop to do have different meanings', empty string if not applicable","meaningHu":"short Hungarian translation","example":"one natural English example sentence showing the preposition and/or gerund/infinitive pattern","frequency":"high"|"low"}
+"pattern" = whether this verb is typically followed by a gerund (doing), an infinitive (to do), both with different/same meaning, or neither.`);
+}
+async function aiSuggestOther(base, pos){
+  return aiJson(`You help a Hungarian learner build an English vocabulary flashcard for a ${pos}. Word: "${base}".
+Return ONLY strict JSON: {"meaningHu":"short Hungarian translation","example":"one natural English example sentence using the word","frequency":"high"|"low"}`);
+}
+async function aiMineSentence(sentence){
+  return aiJson(`A Hungarian English-learner read or heard this sentence and wants to learn ONE word or short phrase from it that is most useful to learn in context (prefer a word that is not trivial/basic). Sentence: "${sentence}"
+Return ONLY strict JSON: {"targetText":"the exact substring from the sentence to learn (word or short phrase, as it literally appears)","baseForm":"dictionary base form of that word","pos":"noun"|"verb"|"adjective"|"other","meaningHu":"short Hungarian translation of the target in this context"}`);
+}
+async function aiCheckSentence(wordBase, requirement, userSentence){
+  return aiJson(`A Hungarian learner of English wrote a sentence to practice using the word/verb "${wordBase}" correctly, specifically regarding: ${requirement}.
+Their sentence: "${userSentence}"
+Judge if the sentence is grammatically correct AND correctly demonstrates the required point, and uses "${wordBase}" naturally. Return ONLY strict JSON:
+{"correct":true|false,"feedbackHu":"short (max 2 sentences) explanation IN HUNGARIAN of what is right or wrong and why","correctedSentence":"a corrected version if there were errors, else repeat their sentence"}`);
+}
+async function aiCheckWriting(words, text){
+  return aiJson(`A Hungarian learner of English wrote a short text trying to use some of these recently studied words/phrases: ${words.join(', ')}.
+Their text: "${text}"
+Return ONLY strict JSON: {"usedWords":["..."],"feedbackHu":"3-5 sentences of constructive feedback IN HUNGARIAN about grammar and word usage, encouraging tone, point out concrete errors with corrections"}`);
+}
+async function aiShortDefinition(wordBase, meaningHu){
+  const r = await aiJson(`Give a very short (max 12 words), simple English definition (not a translation) of the English word "${wordBase}" (Hungarian meaning: "${meaningHu}") suitable for a learner progressing from translation to English-English understanding. Return ONLY strict JSON: {"definition":"..."}`);
+  return r && r.definition;
+}
+
+/* ===================== Speech & TTS ===================== */
+let ttsNs=null, ttsTried=false;
+async function getTts(){ if(!window.claude) return null; if(!ttsTried){ ttsTried=true; ttsNs = await window.claude.use('tts').catch(()=>null); } return ttsNs; }
+async function speak(text){
+  if(!text) return;
+  const t = await getTts();
+  if(t){ try{ await t.speak(text, {language:'en'}); return; }catch(e){} }
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang='en-US';
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    }
+  }catch(e){}
+}
+function speechAvailable(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
+let activeRec=null;
+function startListening(onResult, onEnd){
+  const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){ onEnd && onEnd('unsupported'); return null; }
+  try{
+    const rec = new SR();
+    rec.lang='en-US'; rec.interimResults=false; rec.maxAlternatives=1;
+    rec.onresult = e=>{ const t = e.results[0][0].transcript; onResult(t); };
+    rec.onerror = e=>{ onEnd && onEnd(e.error||'error'); };
+    rec.onend = ()=>{ onEnd && onEnd('end'); };
+    rec.start();
+    activeRec = rec;
+    return rec;
+  }catch(e){ onEnd && onEnd('error'); return null; }
+}
+function stopListening(){ try{ activeRec && activeRec.stop(); }catch(e){} }
+
+/* ===================== SRS engine ===================== */
+function srsDefault(){ return { ease:2.5, interval:0, reps:0, lapses:0, due: todayStr(), last:null }; }
+function scheduleTrack(track, correct, confidence){
+  track.reps = (track.reps||0)+1;
+  if(correct){
+    if(track.reps<=1 || !track.interval) track.interval = 1;
+    else if(track.reps===2) track.interval = 3;
+    else track.interval = Math.max(1, Math.round(track.interval * track.ease));
+    if(confidence==='unsure') track.interval = Math.max(1, Math.round(track.interval*0.5));
+    track.ease = clamp((track.ease||2.5) + (confidence==='unsure'? -0.05: 0.1), 1.3, 3.2);
+  } else {
+    track.lapses = (track.lapses||0)+1;
+    track.interval = 1;
+    track.ease = clamp((track.ease||2.5) - 0.2, 1.3, 3.2);
+  }
+  track.last = todayStr();
+  track.due = addDaysStr(todayStr(), track.interval);
+  return track;
+}
+function retentionCurve(track, points){
+  const stability = Math.max(0.6, (track.interval||1) * (track.ease||2.5) * 0.9);
+  const out=[];
+  for(let i=0;i<points;i++){ const t = i*(Math.max(track.interval,7)*1.6)/points; out.push(Math.exp(-t/stability)); }
+  return out;
+}
+function recordAttempt(word, exerciseType, track, correct, confidence, inputMode){
+  scheduleTrack(word.srs[track], correct, confidence||'sure');
+  word.stats.byType[exerciseType] = word.stats.byType[exerciseType] || {correct:0,total:0};
+  word.stats.byType[exerciseType].total++; if(correct) word.stats.byType[exerciseType].correct++;
+  const im = inputMode||'typed';
+  word.stats.byInput[im] = word.stats.byInput[im] || {correct:0,total:0};
+  word.stats.byInput[im].total++; if(correct) word.stats.byInput[im].correct++;
+  if(!correct){
+    word.leech = (word.srs.recognition.lapses + word.srs.recall.lapses) >= 3 && !word.mnemonic;
+  }
+  word.updatedAt = Date.now();
+  const d = todayStr();
+  state.stats.history[d] = (state.stats.history[d]||0)+1;
+  state.stats.totalReviews = (state.stats.totalReviews||0)+1;
+  if(state.stats.lastStudyDate !== d){
+    const yest = addDaysStr(d,-1);
+    state.stats.streak = (state.stats.lastStudyDate===yest) ? (state.stats.streak||0)+1 : 1;
+    state.stats.lastStudyDate = d;
+  }
+}
+
+/* ===================== Word model ===================== */
+function newWord(pos){
+  return {
+    id: uid(), pos, createdAt: Date.now(), updatedAt: Date.now(),
+    base:'', meaningHu:'', meaningEn:'', example:'', freq:null, lists:[],
+    noun: {article:'a', singular:'', plural:'', irregularPlural:false, uncountable:false},
+    verb: {base:'', past:'', pp:'', irregular:false, prep:'', pattern:'none', patternNote:''},
+    mined: {fullSentence:''},
+    srs: { recognition: srsDefault(), recall: srsDefault() },
+    stats: { byType:{}, byInput:{} },
+    mnemonic:'', leech:false
+  };
+}
+function displayBase(w){
+  if(w.pos==='noun') return w.noun.singular || w.base;
+  if(w.pos==='verb') return w.verb.base || w.base;
+  return w.base;
+}
+function errRate(obj){ if(!obj||!obj.total) return null; return Math.round(100*(1-obj.correct/obj.total)); }
+
+/* ===================== App routing/state ===================== */
+let route = { tab:'home', sub:null, wordId:null };
+let modal = null; // {type,...}
+let toastMsg = null; let toastTimer=null;
+function showToast(msg){ toastMsg=msg; render(); clearTimeout(toastTimer); toastTimer=setTimeout(()=>{toastMsg=null; render();},2200); }
+
+const $app = document.getElementById('app');
+function render(){
+  $app.innerHTML = Topbar() + Main() + BottomNav() + (modal? Modal(modal):'') + (toastMsg? `<div class="toast">${escapeHtml(toastMsg)}</div>`:'');
+  wireEvents();
+}
+function Topbar(){
+  const titles = {home:'WordDrill', study:'Gyakorlás', words:'Szavaim', write:'Heti írás', settings:'Beállítások'};
+  return `<div class="topbar">
+    <h1>${titles[route.tab]||'WordDrill'}</h1>
+    <span class="sync-dot"><span class="dot ${syncOk?'ok':''}"></span>${syncOk? 'Szinkronizálva':'Csak ezen az eszközön'}</span>
+  </div>`;
+}
+function BottomNav(){
+  const items = [ ['home','🏠','Áttekintés'], ['study','🧠','Gyakorlás'], ['words','📚','Szavak'], ['write','✍️','Írás'], ['settings','⚙️','Beáll.'] ];
+  return `<div class="bottomnav">${items.map(([k,ic,lbl])=>`<button class="navitem ${route.tab===k?'active':''}" data-nav="${k}"><span class="ic">${ic}</span>${lbl}</button>`).join('')}</div>`;
+}
+function Main(){
+  let body='';
+  if(route.tab==='home') body = ScreenHome();
+  else if(route.tab==='study') body = ScreenStudy();
+  else if(route.tab==='words') body = ScreenWords();
+  else if(route.tab==='write') body = ScreenWrite();
+  else if(route.tab==='settings') body = ScreenSettings();
+  return `<div class="main">${body}</div>`;
+}
+
+/* ===================== HOME ===================== */
+function dueCounts(){
+  const words = Object.values(state.words);
+  const d = todayStr();
+  let rec=0, rec2=0, neu=0;
+  words.forEach(w=>{
+    if(w.srs.recognition.due<=d) rec++;
+    if(w.srs.recall.due<=d) rec2++;
+    if(w.srs.recognition.reps===0 && w.srs.recall.reps===0) neu++;
+  });
+  return {recognition:rec, recall:rec2, total: words.length, neu};
+}
+function ScreenHome(){
+  const c = dueCounts();
+  const todayCount = state.stats.history[todayStr()]||0;
+  const goal = state.settings.dailyGoal||10;
+  const pct = clamp(Math.round(100*todayCount/goal),0,100);
+  const dueTotal = c.recognition + c.recall;
+  return `
+  <div class="card">
+    <div class="row between">
+      <div>
+        <div class="muted small">Napi cél</div>
+        <div style="font-size:22px;font-weight:800">${todayCount} / ${goal} gyakorlás</div>
+      </div>
+      ${ringSvg(pct)}
+    </div>
+    <div class="hbar" style="margin-top:10px"><div style="width:${pct}%"></div></div>
+    <div class="row between" style="margin-top:10px">
+      <span class="small muted">🔥 ${state.stats.streak||0} napos sorozat</span>
+      <span class="small muted">Összesen ${state.stats.totalReviews||0} gyakorlás</span>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Mára esedékes</h2>
+    <div class="statgrid">
+      <div class="stat"><div class="num">${c.recognition}</div><div class="lbl">felismerés</div></div>
+      <div class="stat"><div class="num">${c.recall}</div><div class="lbl">aktív előhívás</div></div>
+    </div>
+    <button class="btn primary block" style="margin-top:12px" data-action="start-mixed" ${dueTotal===0 && c.neu===0?'disabled':''}>▶ Vegyes gyakorlás indítása</button>
+  </div>
+  ${wordDashboard()}
+  ${leechCard()}
+  `;
+}
+function ringSvg(pct){
+  const r=22,c=2*Math.PI*r;
+  return `<svg class="progressring" viewBox="0 0 54 54"><circle cx="27" cy="27" r="${r}" stroke="var(--border)" stroke-width="5" fill="none"/><circle cx="27" cy="27" r="${r}" stroke="var(--accent)" stroke-width="5" fill="none" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}" stroke-linecap="round" transform="rotate(-90 27 27)"/></svg>`;
+}
+function wordDashboard(){
+  const words = Object.values(state.words);
+  if(!words.length) return '';
+  let artTotal={c:0,t:0}, plTotal={c:0,t:0}, prepTotal={c:0,t:0}, pastTotal={c:0,t:0};
+  let recTotal={c:0,t:0}, recallTotal={c:0,t:0}, typedTotal={c:0,t:0}, spokenTotal={c:0,t:0};
+  words.forEach(w=>{
+    ['article_quiz'].forEach(k=>{ if(w.stats.byType[k]){artTotal.c+=w.stats.byType[k].correct; artTotal.t+=w.stats.byType[k].total;} });
+    ['plural_recall'].forEach(k=>{ if(w.stats.byType[k]){plTotal.c+=w.stats.byType[k].correct; plTotal.t+=w.stats.byType[k].total;} });
+    ['verb_cloze','minimal_pair'].forEach(k=>{ if(w.stats.byType[k]){prepTotal.c+=w.stats.byType[k].correct; prepTotal.t+=w.stats.byType[k].total;} });
+    if(w.stats.byInput.typed){ typedTotal.c+=w.stats.byInput.typed.correct; typedTotal.t+=w.stats.byInput.typed.total; }
+    if(w.stats.byInput.spoken){ spokenTotal.c+=w.stats.byInput.spoken.correct; spokenTotal.t+=w.stats.byInput.spoken.total; }
+    recTotal.t += w.srs.recognition.reps>0?1:0; recallTotal.t += w.srs.recall.reps>0?1:0;
+  });
+  function pctLine(label, obj){
+    if(!obj.t) return `<div class="row between small" style="padding:4px 0"><span class="muted">${label}</span><span class="muted">nincs adat</span></div>`;
+    const p = Math.round(100*obj.c/obj.t);
+    return `<div style="padding:5px 0"><div class="row between small"><span>${label}</span><span class="muted">${p}% (${obj.t})</span></div><div class="hbar"><div style="width:${p}%"></div></div></div>`;
+  }
+  return `<div class="card">
+    <h2>Haladás szófajonként</h2>
+    ${pctLine('Névelő-használat', artTotal)}
+    ${pctLine('Többes szám / rendhagyó alak', plTotal)}
+    ${pctLine('Vonzat (elöljáró / gerund-infinitive)', prepTotal)}
+    ${pctLine('Gépelt válaszok', typedTotal)}
+    ${pctLine('Kimondott válaszok', spokenTotal)}
+  </div>`;
+}
+function leechCard(){
+  const leeches = Object.values(state.words).filter(w=>w.leech && !w.mnemonic);
+  if(!leeches.length) return '';
+  return `<div class="card">
+    <h2>⚠️ Makacs hibák (leech)</h2>
+    <p class="small muted">Ezeknél a szavaknál többször hibáztál. Adj hozzá egy saját emlékeztetőt (mnemonikát), hogy könnyebben megjegyezd!</p>
+    ${leeches.map(w=>`<div class="word-row"><div class="word-main"><div class="word-base">${escapeHtml(displayBase(w))}</div><div class="word-sub">${escapeHtml(w.meaningHu)}</div></div><button class="btn sm" data-action="add-mnemonic" data-id="${w.id}">+ Mnemonika</button></div>`).join('')}
+  </div>`;
+}
+
+/* ===================== WORDS screen ===================== */
+let wordsFilterList = null;
+let wordsFilterPos = null;
+function ScreenWords(){
+  const lists = Object.values(state.lists);
+  let words = Object.values(state.words).sort((a,b)=>b.updatedAt-a.updatedAt);
+  if(wordsFilterList) words = words.filter(w=>w.lists.includes(wordsFilterList));
+  if(wordsFilterPos) words = words.filter(w=>w.pos===wordsFilterPos);
+  return `
+  <div class="card">
+    <div class="row between"><h2 style="margin:0">Új szó hozzáadása</h2></div>
+    <div class="grid2" style="margin-top:8px">
+      <button class="btn" data-action="new-word" data-pos="noun">+ Főnév</button>
+      <button class="btn" data-action="new-word" data-pos="verb">+ Ige</button>
+      <button class="btn" data-action="new-word" data-pos="adjective">+ Melléknév</button>
+      <button class="btn" data-action="new-word" data-pos="other">+ Egyéb</button>
+    </div>
+    <button class="btn ghost block" style="margin-top:8px" data-action="mine-sentence">🔍 Mondatbányászat (mondatból szó kiemelése)</button>
+  </div>
+  <div class="card">
+    <h2>Listák</h2>
+    <div class="row wrap">
+      <span class="chip ${!wordsFilterList?'on':''}" data-action="filter-list" data-list="">Mind</span>
+      ${lists.map(l=>`<span class="chip ${wordsFilterList===l.id?'on':''}" data-action="filter-list" data-list="${l.id}">${escapeHtml(l.name)}</span>`).join('')}
+      <span class="chip" data-action="new-list">+ Új lista</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row wrap" style="margin-bottom:6px">
+      ${['', 'noun','verb','adjective','other'].map(p=>`<span class="chip ${wordsFilterPos===(p||null)?'on':''}" data-action="filter-pos" data-pos="${p}">${p?posLabel(p):'Minden szófaj'}</span>`).join('')}
+    </div>
+    ${words.length? words.map(wordRow).join('') : `<div class="empty"><div class="big">📭</div>Még nincs felvett szó.<br>Adj hozzá egyet fent!</div>`}
+  </div>
+  `;
+}
+function posLabel(p){ return {noun:'Főnév', verb:'Ige', adjective:'Melléknév', other:'Egyéb'}[p]||p; }
+function wordRow(w){
+  const due = w.srs.recognition.due<=todayStr() || w.srs.recall.due<=todayStr();
+  return `<div class="word-row">
+    <div class="word-main" data-action="edit-word" data-id="${w.id}">
+      <span class="pos-tag pos-${w.pos}">${posLabel(w.pos)}</span>
+      <div class="word-base">${escapeHtml(displayBase(w))} ${w.freq?`<span class="chip freq-${w.freq}" style="padding:1px 6px;font-size:9px;vertical-align:middle">${w.freq==='high'?'gyakori':'ritkább'}</span>`:''} ${due?'<span style="color:var(--accent)">●</span>':''}</div>
+      <div class="word-sub">${escapeHtml(w.meaningHu)}</div>
+    </div>
+    <button class="iconbtn" data-action="speak-word" data-id="${w.id}">🔊</button>
+    <button class="iconbtn" data-action="delete-word" data-id="${w.id}">🗑</button>
+  </div>`;
+}
+
+/* ===================== Add/Edit word modal ===================== */
+function openNewWord(pos){ modal = { type:'word', word:newWord(pos), isNew:true }; render(); }
+function openEditWord(id){ modal = { type:'word', word: JSON.parse(JSON.stringify(state.words[id])), isNew:false }; render(); }
+
+function WordForm(w, isNew){
+  let fields='';
+  if(w.pos==='noun'){
+    fields = `
+    <label class="field"><span class="lbl">Alapalak</span><input type="text" id="f-base" value="${escapeHtml(w.noun.singular||w.base)}" placeholder="pl. child"></label>
+    <div class="grid2">
+      <label class="field"><span class="lbl">Névelő-használat</span>
+        <select id="f-article">
+          ${['a','an','the','zero'].map(a=>`<option value="${a}" ${w.noun.article===a?'selected':''}>${a==='zero'?'nincs névelő':a}</option>`).join('')}
+        </select>
+      </label>
+      <label class="field"><span class="lbl">Többes szám</span><input type="text" id="f-plural" value="${escapeHtml(w.noun.plural)}" placeholder="pl. children"></label>
+    </div>
+    <div class="row wrap">
+      <label class="chip ${w.noun.irregularPlural?'on':''}" id="f-irregular">Rendhagyó többes szám</label>
+      <label class="chip ${w.noun.uncountable?'on':''}" id="f-uncountable">Megszámlálhatatlan</label>
+    </div>`;
+  } else if(w.pos==='verb'){
+    fields = `
+    <label class="field"><span class="lbl">Alapalak (infinitive)</span><input type="text" id="f-base" value="${escapeHtml(w.verb.base||w.base)}" placeholder="pl. depend"></label>
+    <div class="grid2">
+      <label class="field"><span class="lbl">Past Simple</span><input type="text" id="f-past" value="${escapeHtml(w.verb.past)}"></label>
+      <label class="field"><span class="lbl">Past Participle</span><input type="text" id="f-pp" value="${escapeHtml(w.verb.pp)}"></label>
+    </div>
+    <label class="field"><span class="lbl">Elöljárószós vonzat (pl. "on", "to" — hagyd üresen ha nincs)</span><input type="text" id="f-prep" value="${escapeHtml(w.verb.prep)}"></label>
+    <label class="field"><span class="lbl">Infinitive / Gerund vonzat</span>
+      <select id="f-pattern">
+        <option value="none" ${w.verb.pattern==='none'?'selected':''}>nincs (nem vonz ige+ing/to)</option>
+        <option value="infinitive" ${w.verb.pattern==='infinitive'?'selected':''}>infinitive (to do)</option>
+        <option value="gerund" ${w.verb.pattern==='gerund'?'selected':''}>gerund (doing)</option>
+        <option value="both" ${w.verb.pattern==='both'?'selected':''}>mindkettő (eltérő jelentéssel)</option>
+      </select>
+    </label>
+    <label class="field"><span class="lbl">Megjegyzés a vonzathoz (opcionális)</span><input type="text" id="f-patternnote" value="${escapeHtml(w.verb.patternNote)}"></label>
+    <label class="chip ${w.verb.irregular?'on':''}" id="f-irregular-verb">Rendhagyó ige</label>`;
+  } else {
+    fields = `<label class="field"><span class="lbl">Szó</span><input type="text" id="f-base" value="${escapeHtml(w.base)}" placeholder="pl. however"></label>`;
+  }
+  const lists = Object.values(state.lists);
+  return `
+  <div class="row between"><h2 style="margin:0">${isNew? (posLabel(w.pos)+' hozzáadása') : 'Szó szerkesztése'}</h2><button class="iconbtn" data-action="close-modal">✕</button></div>
+  <div style="margin-top:10px">
+    ${fields}
+    <label class="field"><span class="lbl">Magyar jelentés</span><input type="text" id="f-meaning" value="${escapeHtml(w.meaningHu)}"></label>
+    <label class="field"><span class="lbl">Példamondat</span><textarea id="f-example">${escapeHtml(w.example)}</textarea></label>
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn ghost sm" data-action="ai-fill">✨ AI-javaslat kitöltése</button>
+      <span id="ai-fill-status" class="small muted"></span>
+    </div>
+    <div class="row wrap" style="margin-bottom:10px">
+      <span class="small muted" style="margin-right:4px">Listák:</span>
+      ${lists.map(l=>`<span class="chip ${w.lists.includes(l.id)?'on':''}" data-action="toggle-list" data-list="${l.id}">${escapeHtml(l.name)}</span>`).join('')}
+      ${!lists.length? '<span class="small muted">(nincs lista — a Szavak fülön hozhatsz létre)</span>':''}
+    </div>
+    ${w.mnemonic? `<div class="card" style="background:var(--surface-2)"><b class="small">Mnemonika:</b> ${escapeHtml(w.mnemonic)}</div>`:''}
+    <button class="btn primary block" data-action="save-word">Mentés</button>
+    ${!isNew? `<button class="btn bad block" style="margin-top:8px" data-action="delete-word" data-id="${w.id}">Szó törlése</button>`:''}
+  </div>`;
+}
+
+/* ===================== Mine sentence modal ===================== */
+function openMineSentence(){ modal = { type:'mine', sentence:'', result:null, busy:false }; render(); }
+function MineForm(m){
+  return `
+  <div class="row between"><h2 style="margin:0">Mondatbányászat</h2><button class="iconbtn" data-action="close-modal">✕</button></div>
+  <p class="small muted">Illessz be egy teljes angol mondatot, amit valahol olvastál/hallottál — az AI kiemeli belőle a tanulásra érdemes szót.</p>
+  <label class="field"><textarea id="mine-sentence" placeholder="e.g. Despite the heavy rain, they insisted on going for a walk.">${escapeHtml(m.sentence)}</textarea></label>
+  <button class="btn primary block" data-action="mine-run" ${m.busy?'disabled':''}>${m.busy?'<span class="spinner"></span> Elemzés...':'🔍 Szó kiemelése AI-val'}</button>
+  ${m.result? `
+    <div class="card" style="margin-top:12px;background:var(--surface-2)">
+      <div><b>${escapeHtml(m.result.targetText)}</b> <span class="muted small">(${escapeHtml(m.result.baseForm)}, ${posLabel(m.result.pos)})</span></div>
+      <div class="small muted" style="margin-top:4px">${escapeHtml(m.result.meaningHu)}</div>
+      <button class="btn primary sm" style="margin-top:10px" data-action="mine-accept">Szókártya létrehozása ebből</button>
+    </div>`:''}
+  <div class="hint">Ha nincs AI elérhető, kézzel is létrehozhatsz kártyát a Szavak fülön.</div>
+  `;
+}
+
+/* ===================== List create modal ===================== */
+function openNewList(){ modal = { type:'newlist', name:'' }; render(); }
+function NewListForm(m){
+  return `<div class="row between"><h2 style="margin:0">Új lista</h2><button class="iconbtn" data-action="close-modal">✕</button></div>
+  <label class="field"><span class="lbl">Lista neve</span><input type="text" id="list-name" value="${escapeHtml(m.name)}" placeholder="pl. Munkahelyi szavak"></label>
+  <button class="btn primary block" data-action="save-list">Létrehozás</button>`;
+}
+
+/* ===================== Mnemonic modal ===================== */
+function openMnemonic(id){ modal = { type:'mnemonic', id, text: state.words[id].mnemonic||'' }; render(); }
+function MnemonicForm(m){
+  const w = state.words[m.id];
+  return `<div class="row between"><h2 style="margin:0">Mnemonika</h2><button class="iconbtn" data-action="close-modal">✕</button></div>
+  <p class="small muted">Ennél a szónál (<b>${escapeHtml(displayBase(w))}</b> — ${escapeHtml(w.meaningHu)}) többször hibáztál. Írj egy saját emlékeztetőt, ami segít megjegyezni!</p>
+  <label class="field"><textarea id="mnemonic-text" placeholder="pl. saját asszociáció, kép, mondóka...">${escapeHtml(m.text)}</textarea></label>
+  <button class="btn primary block" data-action="save-mnemonic">Mentés</button>`;
+}
+
+/* ===================== Generic modal dispatcher ===================== */
+function Modal(m){
+  let inner='';
+  if(m.type==='word') inner = WordForm(m.word, m.isNew);
+  else if(m.type==='mine') inner = MineForm(m);
+  else if(m.type==='newlist') inner = NewListForm(m);
+  else if(m.type==='mnemonic') inner = MnemonicForm(m);
+  else if(m.type==='writing-feedback') inner = WritingFeedbackModal(m);
+  else if(m.type==='sentence-feedback') inner = SentenceFeedbackModal(m);
+  return `<div class="modal-bg" data-action="modal-bg"><div class="modal" onclick="event.stopPropagation()">${inner}</div></div>`;
+}
+
+/* ===================== STUDY screen ===================== */
+let studySession = null; // {queue:[idx], pos:0, mode, correctCount, total}
+const EXERCISE_LABELS = { flash:'Kártya', article_quiz:'Névelő-kvíz', plural_recall:'Többes szám', verb_cloze:'Vonzat-gyakorló', minimal_pair:'Minimálpár', sentence_builder:'Mondatalkotó' };
+
+function ScreenStudy(){
+  if(studySession && studySession.pos < studySession.queue.length){
+    return renderStudyCard();
+  }
+  if(studySession && studySession.pos >= studySession.queue.length){
+    const s = studySession;
+    studySession = null;
+    return `<div class="card center">
+      <div style="font-size:40px">🎉</div>
+      <h2>Kész!</h2>
+      <p class="muted">${s.correctCount} / ${s.total} helyes válasz ebben a körben.</p>
+      <button class="btn primary block" data-action="back-home">Vissza</button>
+    </div>`;
+  }
+  const words = Object.values(state.words);
+  if(!words.length){
+    return `<div class="empty"><div class="big">🧠</div>Adj hozzá szavakat a Szavak fülön, hogy gyakorolhass!</div>`;
+  }
+  return `
+  <div class="card">
+    <h2>Gyakorlási mód</h2>
+    <button class="btn primary block" data-action="start-session" data-mode="mixed">🔀 Vegyes / kombinált teszt (ajánlott)</button>
+  </div>
+  <div class="card">
+    <h2>Célzott gyakorlás</h2>
+    <div class="grid2">
+      <button class="btn" data-action="start-session" data-mode="flash">Hagyományos kártya</button>
+      <button class="btn" data-action="start-session" data-mode="article_quiz">Névelő-kvíz</button>
+      <button class="btn" data-action="start-session" data-mode="plural_recall">Többes szám gyakorló</button>
+      <button class="btn" data-action="start-session" data-mode="verb_cloze">Vonzat-gyakorló</button>
+      <button class="btn" data-action="start-session" data-mode="minimal_pair">Minimálpár</button>
+      <button class="btn" data-action="start-session" data-mode="sentence_builder">Mondatalkotó</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Beállítások ehhez a körhöz</h2>
+    <div class="row wrap">
+      <span class="chip ${studyVoiceOnly?'on':''}" data-action="toggle-voice-only">🎤 Csak beszéd mód</span>
+    </div>
+  </div>
+  `;
+}
+let studyVoiceOnly = false;
+
+function posApplicable(mode, pos){
+  if(mode==='article_quiz'||mode==='plural_recall') return pos==='noun';
+  if(mode==='verb_cloze'||mode==='minimal_pair') return pos==='verb';
+  if(mode==='sentence_builder') return pos==='verb'||pos==='noun';
+  return true; // flash, mixed
+}
+function trackForMode(mode){
+  if(mode==='flash'||mode==='plural_recall'||mode==='verb_cloze'||mode==='sentence_builder') return 'recall';
+  return 'recognition'; // article_quiz, minimal_pair
+}
+function buildQueue(mode){
+  const d = todayStr();
+  let words = Object.values(state.words).filter(w=> mode==='mixed' ? true : posApplicable(mode,w.pos));
+  const introducedToday = state.stats.history['new_'+d] || 0;
+  const cap = state.settings.newPerDay||8;
+  let due=[], fresh=[];
+  words.forEach(w=>{
+    const tracks = mode==='mixed' ? ['recognition','recall'] : [trackForMode(mode)];
+    tracks.forEach(tr=>{
+      if(!posApplicableForTrack(mode,w.pos,tr)) return;
+      const t = w.srs[tr];
+      if(t.reps>0 && t.due<=d) due.push({id:w.id, track:tr});
+      else if(t.reps===0) fresh.push({id:w.id, track:tr});
+    });
+  });
+  due = shuffle(due);
+  fresh = shuffle(fresh).slice(0, Math.max(0, cap-introducedToday));
+  let queue = due.concat(fresh).slice(0, 20);
+  // dedupe same word+track combos just in case, keep order
+  const seen = new Set(); queue = queue.filter(q=>{ const k=q.id+q.track; if(seen.has(k)) return false; seen.add(k); return true; });
+  return queue;
+}
+function posApplicableForTrack(mode,pos,track){
+  if(mode!=='mixed') return posApplicable(mode,pos);
+  // mixed: any pos works for recall(flash); recognition requires noun or verb for meaningful MC drills, but allow adjective/other via flash-style recognition too
+  return true;
+}
+function pickExerciseForMixed(word, track){
+  const pool = [];
+  if(track==='recognition'){
+    if(word.pos==='noun') pool.push('article_quiz');
+    if(word.pos==='verb') pool.push('minimal_pair');
+    pool.push('flash_mc');
+  } else {
+    if(word.pos==='noun') pool.push('plural_recall');
+    if(word.pos==='verb') pool.push('verb_cloze','sentence_builder');
+    pool.push('flash');
+  }
+  return pick(pool.length?pool:['flash']);
+}
+
+function startSession(mode){
+  const queue = buildQueue(mode);
+  if(!queue.length){ showToast('Nincs most esedékes elem ebben a módban.'); return; }
+  const introducedKey = 'new_'+todayStr();
+  let newIntroduced = 0;
+  queue.forEach(q=>{ if(state.words[q.id].srs[q.track].reps===0) newIntroduced++; });
+  state.stats.history[introducedKey] = (state.stats.history[introducedKey]||0) + newIntroduced;
+  studySession = { queue, pos:0, mode, correctCount:0, total: queue.length, current:null };
+  modal=null;
+  route.tab='study';
+  loadCurrentExercise();
+  render();
+}
+function loadCurrentExercise(){
+  const s = studySession; if(!s) return;
+  const q = s.queue[s.pos];
+  const word = state.words[q.id];
+  let exType = s.mode==='mixed' ? pickExerciseForMixed(word, q.track) : s.mode;
+  s.current = buildExercise(word, q.track, exType);
+}
+function buildExercise(word, track, exType){
+  const ex = { word, track, exType, confidence:null, answered:false, correct:null, userAnswer:'', inputMode: studyVoiceOnly?'spoken':'typed', aiBusy:false, aiFeedback:null };
+  if(exType==='flash' || exType==='flash_mc'){
+    ex.display = displayBase(word);
+    ex.reveal = word.meaningHu + (word.example? ' — "'+word.example+'"':'');
+    if(exType==='flash_mc'){
+      const others = Object.values(state.words).filter(w=>w.id!==word.id).map(w=>w.meaningHu).filter(Boolean);
+      ex.choices = shuffle([word.meaningHu, ...shuffle(others).slice(0,3)]).filter((v,i,a)=>a.indexOf(v)===i);
+      while(ex.choices.length<2) ex.choices.push('—');
+    }
+  } else if(exType==='article_quiz'){
+    const correctArt = word.noun.uncountable? 'zero' : word.noun.article;
+    ex.correctArticle = correctArt;
+    ex.sentencePre = 'I need ';
+    ex.sentencePost = ' '+(word.noun.singular||word.base)+' for this.';
+    ex.choices = ['a','an','the','zero'];
+  } else if(exType==='plural_recall'){
+    const askPlural = Math.random()<0.8 || word.noun.irregularPlural || word.noun.uncountable;
+    ex.askPlural = askPlural;
+    ex.prompt = askPlural? (word.noun.singular||word.base) : (word.noun.plural||word.base);
+    ex.expected = askPlural? (word.noun.uncountable? '(nincs többes szám)': word.noun.plural) : (word.noun.singular||word.base);
+  } else if(exType==='verb_cloze'){
+    const needPrep = !!word.verb.prep;
+    const needPattern = word.verb.pattern && word.verb.pattern!=='none';
+    ex.needPrep=needPrep; ex.needPattern=needPattern;
+    ex.sentence = word.example || (word.verb.base+' ___ something');
+    ex.expectedPrep = word.verb.prep;
+    ex.expectedPattern = word.verb.pattern;
+  } else if(exType==='minimal_pair'){
+    const candidates = Object.values(state.words).filter(w=>w.pos==='verb' && w.verb.prep && w.verb.prep!==word.verb.prep && w.id!==word.id);
+    const other = candidates.length? pick(candidates) : null;
+    ex.other = other;
+    ex.choices = other? shuffle([word.verb.prep, other.verb.prep]) : [word.verb.prep, 'to'].filter((v,i,a)=>a.indexOf(v)===i);
+  } else if(exType==='sentence_builder'){
+    ex.requirement = word.pos==='verb'
+      ? `használd a(z) "${word.verb.base}" igét a helyes vonzattal${word.verb.prep? ' ("'+word.verb.prep+'")':''}${word.verb.pattern&&word.verb.pattern!=='none'? (word.verb.pattern==='gerund'?' + -ing alak':word.verb.pattern==='infinitive'?' + to + ige':' + -ing vagy to+ige'):''}`
+      : `használd a(z) "${displayBase(word)}" szót helyes névelővel és alakkal`;
+  }
+  return ex;
+}
+function renderStudyCard(){
+  const s = studySession; const ex = s.current; const w = ex.word;
+  const progress = Math.round(100*s.pos/s.total);
+  let body='';
+  if(ex.exType==='flash') body = flashExercise(ex);
+  else if(ex.exType==='flash_mc') body = flashMcExercise(ex);
+  else if(ex.exType==='article_quiz') body = articleExercise(ex);
+  else if(ex.exType==='plural_recall') body = pluralExercise(ex);
+  else if(ex.exType==='verb_cloze') body = clozeExercise(ex);
+  else if(ex.exType==='minimal_pair') body = pairExercise(ex);
+  else if(ex.exType==='sentence_builder') body = builderExercise(ex);
+  return `
+  <div class="hbar" style="margin-bottom:10px"><div style="width:${progress}%"></div></div>
+  <div class="row between small muted" style="margin-bottom:6px">
+    <span>${s.pos+1} / ${s.total}</span>
+    <span>${EXERCISE_LABELS[ex.exType]||''} · ${ex.track==='recognition'?'felismerés':'előhívás'}</span>
+  </div>
+  <div class="card">${body}</div>
+  `;
+}
+function micRow(ex){
+  if(!speechAvailable()) return '';
+  return `<div class="row" style="margin:8px 0">
+    <button class="btn sm" data-action="mic-toggle" data-rec="${ex._listening?1:0}">${ex._listening?'⏹ Leállítás':'🎤 Kimondom'}</button>
+    <span class="small muted">${ex._listening?'Hallgatom...':'vagy gépelj lent'}</span>
+  </div>`;
+}
+function flashExercise(ex){
+  const w = ex.word;
+  if(!ex.answered){
+    return `<div class="center">
+      <div class="pos-tag pos-${w.pos}">${posLabel(w.pos)}</div>
+      <div class="bigword">${escapeHtml(ex.display)} <button class="iconbtn" data-action="speak-text" data-text="${escapeHtml(ex.display)}">🔊</button></div>
+      <p class="muted small">Gondolj a jelentésre, majd jelezd, mennyire vagy biztos benne.</p>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" data-action="reveal" data-conf="unsure">Bizonytalan vagyok</button>
+        <button class="btn primary" data-action="reveal" data-conf="sure">Biztos vagyok benne</button>
+      </div>
+    </div>`;
+  }
+  return `<div class="center">
+    <div class="bigword">${escapeHtml(ex.display)}</div>
+    <p style="font-size:16px">${escapeHtml(ex.reveal)}</p>
+    <p class="small muted">Eltaláltad?</p>
+    <div class="row">
+      <button class="btn bad" data-action="grade" data-correct="0">✗ Nem</button>
+      <button class="btn good" data-action="grade" data-correct="1">✓ Igen</button>
+    </div>
+  </div>`;
+}
+function flashMcExercise(ex){
+  const w = ex.word;
+  if(ex.answered){
+    return `<div class="center">
+      <div class="bigword">${escapeHtml(ex.display)}</div>
+      <div class="feedback ${ex.correct?'ok':'err'}">${ex.correct? '✓ Helyes!':'✗ Helyes válasz: '+escapeHtml(w.meaningHu)}</div>
+      <button class="btn primary block" style="margin-top:12px" data-action="next">Tovább</button>
+    </div>`;
+  }
+  return `<div class="center">
+    <div class="pos-tag pos-${w.pos}">${posLabel(w.pos)}</div>
+    <div class="bigword">${escapeHtml(ex.display)} <button class="iconbtn" data-action="speak-text" data-text="${escapeHtml(ex.display)}">🔊</button></div>
+    <p class="muted small">Válaszd ki a jelentést:</p>
+    <div style="width:100%;display:grid;gap:8px;margin-top:6px">
+      ${ex.choices.map(c=>`<button class="btn block" data-action="mc-choose" data-val="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function articleExercise(ex){
+  if(ex.answered){
+    return `<div class="center">
+      <div class="sentence-blank">${ex.sentencePre}<b>${ex.userAnswer==='zero'?'∅':ex.userAnswer}</b>${ex.sentencePost}</div>
+      <div class="feedback ${ex.correct?'ok':'err'}">${ex.correct? '✓ Helyes!' : '✗ Helyes válasz: '+(ex.correctArticle==='zero'?'nincs névelő':ex.correctArticle)}</div>
+      ${!ex.correct? `<p class="small">${articleExplain(ex.word)}</p>`:''}
+      <button class="btn primary block" style="margin-top:8px" data-action="next">Tovább</button>
+    </div>`;
+  }
+  return `<div class="center">
+    <div class="sentence-blank">${ex.sentencePre}<span class="blank">___</span>${ex.sentencePost}</div>
+    <div class="grid3" style="width:100%">
+      ${ex.choices.map(c=>`<button class="btn" data-action="article-choose" data-val="${c}">${c==='zero'?'∅ (nincs)':c}</button>`).join('')}
+    </div>
+  </div>`;
+}
+function articleExplain(w){
+  if(w.noun.uncountable) return `A(z) "${w.noun.singular}" megszámlálhatatlan főnév, ezért nincs előtte a/an, és jellemzően nincs többes száma sem.`;
+  return `A(z) "${w.noun.singular}" jellemző névelő-használata: "${w.noun.article==='zero'?'nincs névelő':w.noun.article}".`;
+}
+function pluralExercise(ex){
+  if(ex.answered){
+    return `<div class="center">
+      <p class="muted small">${ex.askPlural?'Többes szám':'Egyes szám'}: <b>${escapeHtml(ex.prompt)}</b></p>
+      <div class="feedback ${ex.correct?'ok':'err'}">${ex.correct? '✓ Helyes!' : '✗ Helyes válasz: '+escapeHtml(ex.expected)}</div>
+      ${!ex.correct? `<p class="small">${pluralExplain(ex.word)}</p>`:''}
+      <button class="btn primary block" style="margin-top:8px" data-action="next">Tovább</button>
+    </div>`;
+  }
+  return `<div class="center">
+    <p class="muted small">Írd be a(z) ${ex.askPlural?'TÖBBES':'EGYES'} számú alakot:</p>
+    <div class="bigword">${escapeHtml(ex.prompt)} <button class="iconbtn" data-action="speak-text" data-text="${escapeHtml(ex.prompt)}">🔊</button></div>
+    ${micRow(ex)}
+    <input type="text" id="typed-answer" placeholder="válasz..." autocomplete="off">
+    <button class="btn primary block" style="margin-top:8px" data-action="submit-typed">Küldés</button>
+  </div>`;
+}
+function pluralExplain(w){
+  if(w.noun.uncountable) return `A(z) "${w.noun.singular}" megszámlálhatatlan, nincs önálló többes száma.`;
+  if(w.noun.irregularPlural) return `A(z) "${w.noun.singular}" többes száma rendhagyó: "${w.noun.plural}", nem "${w.noun.singular}s".`;
+  return `A(z) "${w.noun.singular}" többes száma: "${w.noun.plural}".`;
+}
+function clozeExercise(ex){
+  const w = ex.word;
+  if(ex.answered){
+    const parts=[];
+    if(ex.needPrep) parts.push(`elöljárószó: "${w.verb.prep}"`);
+    if(ex.needPattern) parts.push(`forma: ${w.verb.pattern==='gerund'?'-ing (gerund)':w.verb.pattern==='infinitive'?'to + ige (infinitive)':'-ing VAGY to+ige'}`);
+    return `<div class="center">
+      <p class="small muted">${escapeHtml(ex.sentence)}</p>
+      <div class="feedback ${ex.correct?'ok':'err'}">${ex.correct?'✓ Helyes!':'✗ Helyes: '+parts.join(', ')}</div>
+      ${!ex.correct? `<p class="small">${clozeExplain(w)}</p>`:''}
+      <button class="btn primary block" style="margin-top:8px" data-action="next">Tovább</button>
+    </div>`;
+  }
+  return `<div class="center">
+    <p class="muted small">Egészítsd ki a mondatot a(z) "<b>${escapeHtml(w.verb.base)}</b>" ige helyes vonzatával:</p>
+    <p style="font-size:16px">${escapeHtml(ex.sentence)} <button class="iconbtn" data-action="speak-text" data-text="${escapeHtml(ex.sentence)}">🔊</button></p>
+    ${micRow(ex)}
+    <input type="text" id="typed-answer" placeholder="pl. on doing / to do..." autocomplete="off">
+    <button class="btn primary block" style="margin-top:8px" data-action="submit-typed">Küldés</button>
+  </div>`;
+}
+function clozeExplain(w){
+  let s = `A(z) "${w.verb.base}" ige`;
+  if(w.verb.prep) s += ` vonzata: "${w.verb.prep}"`;
+  if(w.verb.pattern && w.verb.pattern!=='none') s += (w.verb.prep?', és':'') + ` ${w.verb.pattern==='gerund'?'-ing alakot (gerund)':w.verb.pattern==='infinitive'?'to + igét (infinitive)':'-ing-et és to+igét is'} vonz.`;
+  if(w.verb.patternNote) s += ' '+w.verb.patternNote;
+  return s;
+}
+function pairExercise(ex){
+  const w = ex.word;
+  if(ex.answered){
+    return `<div class="center">
+      <div class="feedback ${ex.correct?'ok':'err'}">${ex.correct? '✓ Helyes!':'✗ Helyes válasz: '+escapeHtml(w.verb.prep)}</div>
+      <button class="btn primary block" style="margin-top:8px" data-action="next">Tovább</button>
+    </div>`;
+  }
+  return `<div class="center">
+    <p class="muted small">Melyik elöljárószó illik ide?</p>
+    <p style="font-size:16px"><b>${escapeHtml(w.verb.base)}</b> ___ ${w.example? escapeHtml(w.example.split(' ').slice(-4).join(' ')):'...'}</p>
+    <div class="row">${ex.choices.map(c=>`<button class="btn" data-action="pair-choose" data-val="${escapeHtml(c)}">${escapeHtml(c)}</button>`).join('')}</div>
+    ${ex.other? `<p class="hint">(vö. "${escapeHtml(ex.other.verb.base)} ${escapeHtml(ex.other.verb.prep)}")</p>`:''}
+  </div>`;
+}
+function builderExercise(ex){
+  const w = ex.word;
+  if(ex.answered){
+    return `<div class="center">
+      ${ex.aiFeedback? `<div class="feedback ${ex.aiFeedback.correct?'ok':'err'}">${escapeHtml(ex.aiFeedback.feedbackHu)}</div>
+      ${!ex.aiFeedback.correct? `<p class="small muted">Javasolt: ${escapeHtml(ex.aiFeedback.correctedSentence||'')}</p>`:''}`
+      : `<div class="feedback ok">Mentve. (AI-ellenőrzés nem elérhető — nézd át magad a vonzatot!)</div>`}
+      <button class="btn primary block" style="margin-top:8px" data-action="next">Tovább</button>
+    </div>`;
+  }
+  return `<div class="center">
+    <p class="muted small">Írj egy saját, teljes mondatot: ${escapeHtml(ex.requirement)}</p>
+    <div class="bigword" style="font-size:20px">${escapeHtml(displayBase(w))}</div>
+    ${micRow(ex)}
+    <textarea id="typed-answer" placeholder="Your sentence..."></textarea>
+    <button class="btn primary block" style="margin-top:8px" data-action="submit-builder" ${ex.aiBusy?'disabled':''}>${ex.aiBusy?'<span class="spinner"></span> Ellenőrzés...':'Küldés'}</button>
+  </div>`;
+}
+
+/* ===================== WRITE screen (weekly free writing) ===================== */
+function recentWords(n){
+  return Object.values(state.words).sort((a,b)=>b.updatedAt-a.updatedAt).slice(0,n).map(w=>displayBase(w));
+}
+function ScreenWrite(){
+  const words = recentWords(8);
+  return `
+  <div class="card">
+    <h2>Heti szabad írás</h2>
+    <p class="small muted">Írj egy rövid (3-5 mondatos) szöveget, amiben használod a legutóbb tanult szavak egy részét:</p>
+    <div class="row wrap" style="margin-bottom:10px">${words.map(w=>`<span class="chip">${escapeHtml(w)}</span>`).join('')}</div>
+    <textarea id="writing-text" placeholder="Write 3-5 sentences here..." style="min-height:120px"></textarea>
+    <button class="btn primary block" style="margin-top:8px" data-action="submit-writing">✨ AI-visszajelzés kérése</button>
+  </div>
+  `;
+}
+function WritingFeedbackModal(m){
+  return `<div class="row between"><h2 style="margin:0">Visszajelzés</h2><button class="iconbtn" data-action="close-modal">✕</button></div>
+  ${m.busy? `<div class="center" style="padding:20px"><span class="spinner"></span></div>` :
+    (m.result? `<div class="feedback ok">${escapeHtml(m.result.feedbackHu)}</div>` : `<div class="feedback err">AI nem elérhető most. Próbáld újra később.</div>`)}`;
+}
+function SentenceFeedbackModal(m){ return ''; }
+
+/* ===================== SETTINGS screen ===================== */
+function ScreenSettings(){
+  const s = state.settings;
+  return `
+  <div class="card">
+    <h2>Tanulási beállítások</h2>
+    <label class="field"><span class="lbl">Napi cél (gyakorlatok száma)</span><input type="number" id="s-goal" value="${s.dailyGoal}" min="3" max="100"></label>
+    <label class="field"><span class="lbl">Új szavak naponta (max)</span><input type="number" id="s-new" value="${s.newPerDay}" min="1" max="50"></label>
+    <label class="field"><span class="lbl">Nyelvi direktség</span>
+      <select id="s-level">
+        <option value="beginner" ${s.level==='beginner'?'selected':''}>Kezdő — magyar jelentés mutatása</option>
+        <option value="advanced" ${s.level==='advanced'?'selected':''}>Haladó — rövid angol definíció</option>
+      </select>
+    </label>
+    <button class="btn primary block" data-action="save-settings">Mentés</button>
+  </div>
+  <div class="card">
+    <h2>Adatok</h2>
+    <p class="small muted">${Object.keys(state.words).length} szó, ${Object.keys(state.lists).length} lista. ${syncOk? 'Az adatok a fiókodhoz szinkronizálva vannak.':'Az adatok jelenleg csak ezen az eszközön/böngészőben vannak mentve.'}</p>
+    <button class="btn bad block" data-action="reset-all">Teljes adattörlés</button>
+  </div>
+  `;
+}
+
+/* ===================== Event wiring ===================== */
+function wireEvents(){
+  $app.querySelectorAll('[data-nav]').forEach(el=>el.onclick=()=>{ route.tab = el.getAttribute('data-nav'); studySession=null; render(); });
+  $app.querySelectorAll('[data-action]').forEach(el=>{
+    const act = el.getAttribute('data-action');
+    el.onclick = (e)=>handleAction(act, el, e);
+  });
+}
+function closeModal(){ modal=null; render(); }
+
+function handleAction(act, el, e){
+  switch(act){
+    case 'back-home': route.tab='home'; render(); break;
+    case 'start-mixed': startSession('mixed'); break;
+    case 'start-session': startSession(el.getAttribute('data-mode')); break;
+    case 'toggle-voice-only': studyVoiceOnly = !studyVoiceOnly; render(); break;
+    case 'new-word': openNewWord(el.getAttribute('data-pos')); break;
+    case 'edit-word': openEditWord(el.getAttribute('data-id')); break;
+    case 'delete-word': {
+      const id = el.getAttribute('data-id') || (modal&&modal.word&&modal.word.id);
+      if(id && state.words[id]){ delete state.words[id]; modal=null; persist(); showToast('Szó törölve'); }
+      break;
+    }
+    case 'speak-word': { const w=state.words[el.getAttribute('data-id')]; speak(displayBase(w)); break; }
+    case 'speak-text': speak(el.getAttribute('data-text')); break;
+    case 'mine-sentence': openMineSentence(); break;
+    case 'mine-run': doMineRun(); break;
+    case 'mine-accept': doMineAccept(); break;
+    case 'new-list': openNewList(); break;
+    case 'save-list': doSaveList(); break;
+    case 'filter-list': wordsFilterList = el.getAttribute('data-list')||null; render(); break;
+    case 'filter-pos': wordsFilterPos = el.getAttribute('data-pos')||null; render(); break;
+    case 'toggle-list': {
+      const lid = el.getAttribute('data-list'); const w = modal.word;
+      const i = w.lists.indexOf(lid); if(i>=0) w.lists.splice(i,1); else w.lists.push(lid);
+      render(); break;
+    }
+    case 'ai-fill': doAiFill(); break;
+    case 'save-word': doSaveWord(); break;
+    case 'add-mnemonic': openMnemonic(el.getAttribute('data-id')); break;
+    case 'save-mnemonic': {
+      const txt = document.getElementById('mnemonic-text').value.trim();
+      if(txt){ state.words[modal.id].mnemonic = txt; state.words[modal.id].leech=false; }
+      modal=null; persist(); break;
+    }
+    case 'close-modal': case 'modal-bg': if(e.target===el || act==='close-modal') closeModal(); break;
+    case 'reveal': doReveal(el.getAttribute('data-conf')); break;
+    case 'grade': doGrade(el.getAttribute('data-correct')==='1'); break;
+    case 'mc-choose': doMcChoose(el.getAttribute('data-val')); break;
+    case 'article-choose': doArticleChoose(el.getAttribute('data-val')); break;
+    case 'pair-choose': doPairChoose(el.getAttribute('data-val')); break;
+    case 'submit-typed': doSubmitTyped(); break;
+    case 'submit-builder': doSubmitBuilder(); break;
+    case 'next': doNext(); break;
+    case 'mic-toggle': doMicToggle(); break;
+    case 'submit-writing': doSubmitWriting(); break;
+    case 'save-settings': doSaveSettings(); break;
+    case 'reset-all': if(confirm('Biztosan törlöd az összes adatot? Ez nem vonható vissza.')){ state=defaultState(); persist(); } break;
+  }
+}
+
+function doSaveList(){
+  const name = document.getElementById('list-name').value.trim();
+  if(!name){ return; }
+  const id = uid();
+  state.lists[id] = { id, name, createdAt: Date.now() };
+  modal=null; persist(); showToast('Lista létrehozva');
+}
+function doMineRun(){
+  const sentence = document.getElementById('mine-sentence').value.trim();
+  if(!sentence) return;
+  modal.sentence = sentence; modal.busy = true; render();
+  aiMineSentence(sentence).then(r=>{
+    modal.busy=false;
+    if(r && r.targetText){ modal.result = r; }
+    else { showToast('Az AI most nem elérhető — hozz létre kártyát kézzel.'); }
+    render();
+  });
+}
+function doMineAccept(){
+  const r = modal.result; const pos = ['noun','verb','adjective'].includes(r.pos)? r.pos:'other';
+  const w = newWord(pos);
+  w.base = r.baseForm||r.targetText; w.meaningHu = r.meaningHu||''; w.mined.fullSentence = modal.sentence; w.example = modal.sentence;
+  if(pos==='noun') w.noun.singular = w.base;
+  if(pos==='verb') w.verb.base = w.base;
+  modal = { type:'word', word:w, isNew:true };
+  render();
+}
+function doAiFill(){
+  const w = modal.word;
+  const base = (document.getElementById('f-base')||{}).value || w.base;
+  if(!base){ showToast('Írj be egy szót először'); return; }
+  const statusEl = document.getElementById('ai-fill-status');
+  if(statusEl) statusEl.innerHTML = '<span class="spinner"></span> gondolkodom...';
+  let p;
+  if(w.pos==='noun') p = aiSuggestNoun(base);
+  else if(w.pos==='verb') p = aiSuggestVerb(base);
+  else p = aiSuggestOther(base, w.pos);
+  p.then(r=>{
+    if(!r){ if(statusEl) statusEl.textContent = 'AI nem elérhető — töltsd ki kézzel.'; w.freq = w.freq || heuristicFreq(base); render(); return; }
+    if(w.pos==='noun'){
+      w.noun.singular = r.singular||base; w.noun.article = r.article||'a'; w.noun.plural = r.plural||''; w.noun.irregularPlural=!!r.irregularPlural; w.noun.uncountable=!!r.uncountable; w.base=w.noun.singular;
+    } else if(w.pos==='verb'){
+      w.verb.base = r.base||base; w.verb.past=r.past||''; w.verb.pp=r.pp||''; w.verb.irregular=!!r.irregular; w.verb.prep=r.prep||''; w.verb.pattern=r.pattern||'none'; w.verb.patternNote=r.patternNote||''; w.base=w.verb.base;
+    } else { w.base = base; }
+    w.meaningHu = r.meaningHu || w.meaningHu; w.example = r.example || w.example; w.freq = r.frequency || heuristicFreq(base);
+    modal = { type:'word', word:w, isNew: modal.isNew };
+    render();
+    showToast('AI-javaslat betöltve, ellenőrizd!');
+  });
+}
+function doSaveWord(){
+  const w = modal.word;
+  const base = (document.getElementById('f-base')||{}).value.trim();
+  if(!base){ showToast('A szó mezője kötelező'); return; }
+  w.meaningHu = (document.getElementById('f-meaning')||{}).value.trim();
+  w.example = (document.getElementById('f-example')||{}).value.trim();
+  if(!w.freq) w.freq = heuristicFreq(base);
+  if(w.pos==='noun'){
+    w.noun.singular = base; w.base=base;
+    w.noun.article = document.getElementById('f-article').value;
+    w.noun.plural = document.getElementById('f-plural').value.trim();
+    w.noun.irregularPlural = document.getElementById('f-irregular').classList.contains('on');
+    w.noun.uncountable = document.getElementById('f-uncountable').classList.contains('on');
+  } else if(w.pos==='verb'){
+    w.verb.base = base; w.base=base;
+    w.verb.past = document.getElementById('f-past').value.trim();
+    w.verb.pp = document.getElementById('f-pp').value.trim();
+    w.verb.prep = document.getElementById('f-prep').value.trim();
+    w.verb.pattern = document.getElementById('f-pattern').value;
+    w.verb.patternNote = document.getElementById('f-patternnote').value.trim();
+    w.verb.irregular = document.getElementById('f-irregular-verb').classList.contains('on');
+  } else { w.base = base; }
+  state.words[w.id] = w;
+  modal=null; persist(); showToast('Szó mentve');
+}
+// toggle chip classes for irregular/uncountable before save (since they are just divs w/ class)
+document.addEventListener('click', function(e){
+  const t = e.target.closest && e.target.closest('#f-irregular,#f-uncountable,#f-irregular-verb');
+  if(t) t.classList.toggle('on');
+});
+
+function doReveal(conf){ const ex=studySession.current; ex.answered=true; ex.confidence=conf; speak(ex.display); render(); }
+function doGrade(correct){
+  const ex = studySession.current; const w=ex.word;
+  recordAttempt(w, 'flash', ex.track, correct, ex.confidence, 'typed');
+  studySession.correctCount += correct?1:0;
+  persist(); setTimeout(()=>{ /*noop*/ },0);
+  doNext();
+}
+function doMcChoose(val){
+  const ex = studySession.current; const w=ex.word;
+  ex.answered=true; ex.correct = (val===w.meaningHu);
+  recordAttempt(w,'flash_mc', ex.track, ex.correct, 'sure', 'typed');
+  studySession.correctCount += ex.correct?1:0;
+  persist(); render();
+}
+function doArticleChoose(val){
+  const ex=studySession.current; const w=ex.word;
+  ex.userAnswer=val; ex.answered=true; ex.correct = (val===ex.correctArticle);
+  recordAttempt(w,'article_quiz', ex.track, ex.correct, 'sure', 'typed');
+  if(!ex.correct) w.errorCountsArticle=(w.errorCountsArticle||0)+1;
+  studySession.correctCount += ex.correct?1:0;
+  persist(); render();
+}
+function doPairChoose(val){
+  const ex=studySession.current; const w=ex.word;
+  ex.answered=true; ex.correct = (val===w.verb.prep);
+  recordAttempt(w,'minimal_pair', ex.track, ex.correct, 'sure', 'typed');
+  studySession.correctCount += ex.correct?1:0;
+  persist(); render();
+}
+function doMicToggle(){
+  const ex = studySession.current;
+  if(ex._listening){ stopListening(); ex._listening=false; render(); return; }
+  ex._listening = true; render();
+  startListening(txt=>{ const inp=document.getElementById('typed-answer'); if(inp) inp.value = txt; ex.inputMode='spoken'; },
+    ()=>{ ex._listening=false; render(); });
+}
+function doSubmitTyped(){
+  const ex = studySession.current; const w = ex.word;
+  const val = (document.getElementById('typed-answer')||{}).value||'';
+  ex.userAnswer = val; ex.answered = true;
+  if(ex.exType==='plural_recall'){
+    const exp = ex.askPlural && w.noun.uncountable ? '' : ex.expected;
+    ex.correct = w.noun.uncountable && ex.askPlural ? (norm(val)===''|| norm(val)===norm(w.noun.singular)) : norm(val)===norm(exp);
+    recordAttempt(w,'plural_recall', ex.track, ex.correct, 'sure', ex.inputMode);
+  } else if(ex.exType==='verb_cloze'){
+    const v = norm(val);
+    let ok = true;
+    if(ex.needPrep && !v.includes(norm(ex.expectedPrep))) ok=false;
+    if(ex.needPattern){
+      const hasIng = /\w+ing\b/.test(v);
+      const hasTo = /\bto\s+\w+/.test(v);
+      if(ex.expectedPattern==='gerund' && !hasIng) ok=false;
+      if(ex.expectedPattern==='infinitive' && !hasTo) ok=false;
+      if(ex.expectedPattern==='both' && !(hasIng||hasTo)) ok=false;
+    }
+    ex.correct = ok;
+    recordAttempt(w,'verb_cloze', ex.track, ex.correct, 'sure', ex.inputMode);
+  }
+  studySession.correctCount += ex.correct?1:0;
+  persist(); render();
+}
+function doSubmitBuilder(){
+  const ex = studySession.current; const w = ex.word;
+  const val = (document.getElementById('typed-answer')||{}).value||'';
+  if(!val.trim()) return;
+  ex.userAnswer = val; ex.aiBusy = true; render();
+  aiCheckSentence(displayBase(w), ex.requirement, val).then(r=>{
+    ex.aiBusy=false; ex.answered=true;
+    ex.aiFeedback = r;
+    ex.correct = r? !!r.correct : true;
+    recordAttempt(w,'sentence_builder', ex.track, ex.correct, 'sure', ex.inputMode);
+    studySession.correctCount += ex.correct?1:0;
+    persist(); render();
+  });
+}
+function doNext(){
+  studySession.pos++;
+  if(studySession.pos < studySession.queue.length) loadCurrentExercise();
+  render();
+}
+function doSubmitWriting(){
+  const text = document.getElementById('writing-text').value.trim();
+  if(!text) return;
+  const words = recentWords(8);
+  modal = { type:'writing-feedback', busy:true, result:null };
+  render();
+  aiCheckWriting(words, text).then(r=>{
+    modal.busy=false; modal.result=r; render();
+  });
+}
+function doSaveSettings(){
+  state.settings.dailyGoal = parseInt(document.getElementById('s-goal').value)||10;
+  state.settings.newPerDay = parseInt(document.getElementById('s-new').value)||8;
+  state.settings.level = document.getElementById('s-level').value;
+  persist(); showToast('Beállítások mentve');
+}
+
+/* ===================== Init ===================== */
+loadLocal();
+render();
+initRemote();
+</script>
+</body>
+</html>
