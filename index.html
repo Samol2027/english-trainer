@@ -587,16 +587,20 @@ async function startEnrich(){
 
 /* ===================== Import from Excel (.xlsx) ===================== */
 let xlsxLibPromise=null;
+function loadScriptOnce(src){
+  return new Promise((resolve,reject)=>{
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = ()=>resolve(window.XLSX);
+    s.onerror = ()=>reject(new Error('load failed: '+src));
+    document.head.appendChild(s);
+  });
+}
 function loadXlsxLib(){
   if(window.XLSX) return Promise.resolve(window.XLSX);
   if(xlsxLibPromise) return xlsxLibPromise;
-  xlsxLibPromise = new Promise((resolve,reject)=>{
-    const s = document.createElement('script');
-    s.src = 'vendor/xlsx.full.min.js';
-    s.onload = ()=>resolve(window.XLSX);
-    s.onerror = ()=>reject(new Error('load failed'));
-    document.head.appendChild(s);
-  });
+  xlsxLibPromise = loadScriptOnce('vendor/xlsx.full.min.js')
+    .catch(()=> loadScriptOnce('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'));
   return xlsxLibPromise;
 }
 const SHEET_POS_MAP = { Noun:'noun', Verb:'verb', Phrasal_Verb:'verb', Adjective:'adjective' };
